@@ -11,16 +11,27 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f4;--card:#fff;--ink:#14202b;--mute:#66737f;--line:#dde3e8;--empty:#f1f4f6;--acc:#0f766e;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1418;--card:#172026;--ink:#e8eef2;--mute:#92a0ab;--line:#26323a;--empty:#1e2a31;--acc:#2dd4bf;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1418;--card:#172026;--ink:#e8eef2;--mute:#92a0ab;--line:#26323a;--empty:#1e2a31;--acc:#2dd4bf;color-scheme:dark}
+:root{--bg:#eef1f4;--bk:#9aa7b1;--card:#fff;--ink:#14202b;--mute:#66737f;--line:#dde3e8;--empty:#f1f4f6;--acc:#0f766e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1418;--card:#172026;--ink:#e8eef2;--mute:#92a0ab;--line:#26323a;--empty:#1e2a31;--acc:#2dd4bf;--bk:#5b6a75;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1418;--card:#172026;--ink:#e8eef2;--mute:#92a0ab;--line:#26323a;--empty:#1e2a31;--acc:#2dd4bf;--bk:#5b6a75;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
 .bar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:0;flex:1;line-height:1.1}
+h1{font-size:clamp(22px,6.6vw,30px);font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.05;flex:0 0 auto}
+h1 small{display:block;font:inherit;letter-spacing:inherit}
+.hl{height:82px;max-width:42%;display:flex;flex-direction:column;justify-content:center;flex:0 0 auto}
+#who{font-size:12px;line-height:1.2;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.hb{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.hr{display:flex;gap:6px}
+.hr button{height:38px;padding:0 8px;font-size:14px;white-space:nowrap}
+.hr .ic{flex:0 0 38px;width:auto;font-size:20px;padding:0}
+.hr .txt{flex:1}
+#hp{flex:0 0 38px!important}
+select{font:inherit;color:var(--ink);background:var(--empty);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
 button{font:inherit;color:inherit;cursor:pointer}
 .ic{border:1px solid var(--line);background:var(--card);border-radius:12px;width:44px;height:44px;font-size:20px}
 .txt{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 13px;font-weight:600}
@@ -32,15 +43,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:14px;border-left:6px solid var(--c,var(--acc))}
 .ch{display:flex;align-items:center;gap:8px}
 .ch h2{font-size:20px;margin:0;flex:1;font-weight:800;overflow-wrap:anywhere}
-.stats{display:flex;gap:14px;color:var(--mute);font-size:13px;margin:4px 0 10px}
+.stats{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mute);font-size:13px;margin:4px 0 10px}
 .stats b{color:var(--ink);font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 0}
+.cell{position:relative;height:46px}
+.lnk{position:absolute;top:50%;left:-50%;width:100%;height:7px;margin-top:-3.5px;border-radius:4px;z-index:0}
+.lnk.half{left:0;width:50%}
+.lnk.r.half{left:50%;width:50%}
+.lnk.linked{background:var(--c)}
+.lnk.broken{background:linear-gradient(90deg,var(--bk) 0 24%,transparent 24% 76%,var(--bk) 76% 100%);height:4px;margin-top:-2px}
+.lnk.future{background:var(--line);height:3px;margin-top:-1.5px;opacity:.6}
 .wd{text-align:center;font-size:12px;color:var(--mute);padding-bottom:2px}
-.day{position:relative;aspect-ratio:1;border:0;border-radius:11px;background:var(--empty);font-size:14px;color:var(--mute);padding:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-.day.on{background:var(--c);color:#fff;font-weight:800}
-.day.today{outline:2px solid var(--ink);outline-offset:1px}
-.day.on::after{content:"✓";position:absolute;inset:auto 0 3px 0;font-size:11px;line-height:1}
-.dot{position:absolute;top:0;right:0;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.day{position:absolute;inset:4px 4px;z-index:1;border:2px solid var(--bk);border-radius:999px;background:var(--card);font:inherit;font-size:14px;color:var(--mute);padding:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.day.on{background:var(--c);border-color:var(--c);color:#fff;font-weight:800}
+.day.today{outline:2px solid var(--ink);outline-offset:2px}
+.dot{position:absolute;top:-8px;right:-4px;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
 .dot i{width:7px;height:7px;border-radius:50%;background:var(--ink)}
 .day.on .dot i{background:#fff}
 .menu{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
@@ -54,24 +71,45 @@ input,textarea{font:inherit;color:var(--ink);background:var(--empty);border:1px 
 .sw.sel{border-color:var(--ink)}
 .empty{text-align:center;color:var(--mute);padding:26px 10px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
-.sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.ov.full{align-items:flex-start;overflow:auto;background:var(--bg);padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px))}
+.ov.full .sheet{margin:auto;background:transparent;border-radius:0;max-width:420px;max-height:none;overflow:visible;padding:0}
+.sheet{max-height:92vh;overflow:auto;background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
 .sheet h3{margin:0 0 2px;font-size:20px}
 .sheet p{margin:0 0 12px;color:var(--mute);font-size:14px}
 textarea{min-height:110px;resize:vertical}
 .chk{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-weight:600}
 .chk input{width:22px;height:22px;accent-color:var(--acc)}
+#gl{flex:0 0 120px;min-width:0}
+.pg{height:8px;border-radius:5px;background:var(--empty);margin:0 0 10px;overflow:hidden}
+.pg i{display:block;height:100%;background:var(--c);border-radius:5px}
+.sn{border-left:5px solid var(--c);padding-left:10px;margin-bottom:16px}
+.snh{display:flex;justify-content:space-between;gap:8px;font-size:16px}
+.snh span{color:var(--mute);font-size:14px}
+.sn .pg{margin:6px 0}
+.strip{display:flex;gap:2px;margin-bottom:4px}
+.strip span{flex:1;height:10px;border-radius:3px;background:var(--line)}
+.strip span.f{background:var(--c)}
+.snf{font-size:13px;color:var(--mute)}
+.yg,.yl{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.ym{position:relative;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px}
+.ym::before{content:"";position:absolute;inset:0;border-radius:8px;background:var(--c);opacity:var(--o)}
+.ym b{position:relative;font-weight:800}
+.yl{margin-top:4px;text-align:center;font-size:11px;color:var(--mute)}
+.mute{color:var(--mute);font-size:14px}
+.tips{padding-left:18px;margin:0 0 14px;font-size:15px}
+.tips li{margin-bottom:7px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90%;text-align:center}
 #toast.show{opacity:1}
 #warn{background:#fde68a;color:#422006;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 .hint{color:var(--mute);font-size:13px;margin:0 0 14px}
 </style></head>
 <body><main>
-<div class="bar"><h1 id="title"></h1><button class="ic" id="prev" aria-label="Previous month">‹</button><button class="ic" id="next" aria-label="Next month">›</button></div>
-<div class="sub"><span class="mute" id="count"></span><button class="txt" id="copy">Copy habits to next month</button><button class="txt" id="bk">Backup</button></div>
+<div class="head"><div class="hl"><h1 id="title"></h1><div id="who"></div></div><div class="hb"><div class="hr"><button class="ic" id="prev" aria-label="Previous month">‹</button><button class="ic" id="next" aria-label="Next month">›</button><button class="txt" id="snap">Snapshot</button></div><div class="hr"><button class="txt" id="yr">Year</button><button class="txt" id="bk">Backup</button><button class="txt" id="hp" aria-label="Help">?</button></div></div></div>
+<div class="mute" id="count" style="margin:0 0 12px"></div>
 <div id="warn" hidden>Saving isn’t available in this browser, so your ticks will be lost when you close the page.</div>
-<p class="hint">Tap a day to tick it. Press and hold a day, or tap its dot, to add a note.</p>
+<p class="hint" id="hint">Tap a day to add a link to your chain; a missed day breaks it. Press and hold a day, or tap its dot, to add a note.</p>
 <div id="list"></div>
-<section class="add"><h3>Add a habit calendar</h3>
+<section class="add" id="addsec"><h3>Add a habit calendar</h3>
 <input id="nm" maxlength="40" placeholder="e.g. My reading habit" aria-label="Habit name">
 <div class="row" id="sws"></div>
 <div class="row"><button class="pri" id="addbtn">Add habit</button></div></section>
@@ -82,7 +120,7 @@ var MN=["January","February","March","April","May","June","July","August","Septe
 var state={habits:[]},storageOK=true;
 try{var raw=localStorage.getItem("hm1");if(raw){var p=JSON.parse(raw);if(p&&Array.isArray(p.habits))state=p}}catch(e){}
 function save(){try{localStorage.setItem("hm1",JSON.stringify(state));storageOK=true}catch(e){storageOK=false}document.getElementById("warn").hidden=storageOK}
-var now=new Date(),vy=now.getFullYear(),vm=now.getMonth(),newColor=0,menuId=null,delArm=null,longFired=false,timer=null;
+var user="",view="month",now=new Date(),vy=now.getFullYear(),vm=now.getMonth(),newColor=0,menuId=null,delArm=null,longFired=false,timer=null;
 function pad(n){return n<10?"0"+n:""+n}
 function mk(y,m){return y+"-"+pad(m+1)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -99,25 +137,31 @@ function stats(h,dim){
   return{done:done,cur:cur,best:best}
 }
 function render(){
-  $("title").textContent=MN[vm]+" "+vy;
+  $("hint").hidden=$("addsec").hidden=(view==="year");$("who").textContent=user;
+  if(view==="year"){renderYear();return}
+  $("title").innerHTML=MN[vm]+"<small>"+vy+"</small>";
   var key=mk(vy,vm),hs=state.habits.filter(function(h){return h.month===key});
   $("count").textContent=hs.length+(hs.length===1?" habit":" habits");
   var dim=new Date(vy,vm+1,0).getDate(),first=new Date(vy,vm,1).getDay(),out="";
-  if(!hs.length)out='<div class="empty">No habits for '+MN[vm]+' yet.<br>Add your first one below.</div>';
+  if(!hs.length){var pm=prevMonths(key);out='<div class="empty">No habits for '+MN[vm]+' yet.<br>'+(pm.length?'Bring habits over from an earlier month, or add one below.<br><button class="pri" style="margin-top:12px" data-cpv="1">Copy from previous months</button>':'Add your first one below.')+'</div>'}
   hs.forEach(function(h){
     var s=stats(h,dim);
     out+='<section class="card" style="--c:'+h.color+'"><div class="ch"><h2>'+esc(h.name)+'</h2><button class="ic" data-menu="'+h.id+'" aria-label="Edit habit">⋯</button></div>';
-    out+='<div class="stats"><span><b>'+s.done+'</b>/'+dim+' days</span><span>Streak <b>'+s.cur+'</b></span><span>Best <b>'+s.best+'</b></span></div><div class="grid">';
+    out+='<div class="stats"><span><b>'+s.done+'</b>/'+dim+' days</span><span>Streak <b>'+s.cur+'</b></span><span>Best <b>'+s.best+'</b></span>'+(h.goal?'<span>Goal <b>'+Math.min(s.done,h.goal)+'/'+h.goal+'</b></span>':'')+'</div>'+(h.goal?'<div class="pg"><i style="width:'+Math.min(100,Math.round(s.done/h.goal*100))+'%"></i></div>':'')+'<div class="grid">';
     "SMTWTFS".split("").forEach(function(w){out+='<div class="wd">'+w+'</div>'});
     for(var b=0;b<first;b++)out+='<div></div>';
+    var todayN=(vy===now.getFullYear()&&vm===now.getMonth())?now.getDate():(new Date(vy,vm,1)<new Date(now.getFullYear(),now.getMonth(),1)?99:0);
+    var ls=function(n){if(n>todayN)return "future";var p=h.days[key+"-"+pad(n-1)],c=h.days[key+"-"+pad(n)];return(p&&p.d&&c&&c.d)?"linked":"broken"};
     for(var d=1;d<=dim;d++){
-      var dk=key+"-"+pad(d),e=h.days[dk],on=e&&e.d,note=e&&e.n;
+      var dk=key+"-"+pad(d),e=h.days[dk],on=e&&e.d,note=e&&e.n,col=(first+d-1)%7,bar="",rb="";
       var td=(vy===now.getFullYear()&&vm===now.getMonth()&&d===now.getDate())?" today":"";
-      out+='<button class="day'+(on?" on":"")+td+'" data-h="'+h.id+'" data-d="'+dk+'" aria-pressed="'+(on?"true":"false")+'" aria-label="'+MN[vm]+' '+d+'">'+d+(note?'<span class="dot" data-note="1"><i></i></span>':'')+'</button>';
+      if(d>1)bar='<span class="lnk '+ls(d)+(col===0?" half":"")+'"></span>';
+      if(col===6&&d<dim)rb='<span class="lnk r half '+ls(d+1)+'"></span>';
+      out+='<div class="cell">'+bar+rb+'<button class="day'+(on?" on":"")+td+'" data-h="'+h.id+'" data-d="'+dk+'" aria-pressed="'+(on?"true":"false")+'" aria-label="'+MN[vm]+' '+d+'">'+d+(note?'<span class="dot" data-note="1"><i></i></span>':'')+'</button></div>';
     }
     out+='</div>';
     if(menuId===h.id){
-      out+='<div class="menu"><input id="rn" value="'+esc(h.name)+'" maxlength="40" aria-label="Rename habit"><button class="txt" data-rename="'+h.id+'">Save name</button><button class="del" data-del="'+h.id+'">'+(delArm===h.id?"Tap again to delete":"Delete habit")+'</button></div>';
+      out+='<div class="menu"><input id="rn" value="'+esc(h.name)+'" maxlength="40" aria-label="Rename habit"><input id="gl" type="number" inputmode="numeric" min="1" max="31" placeholder="Goal (days)" value="'+(h.goal||"")+'" aria-label="Monthly goal in days"><button class="txt" data-rename="'+h.id+'">Save</button><button class="txt" data-up="'+h.id+'" aria-label="Move up">▲</button><button class="txt" data-dn="'+h.id+'" aria-label="Move down">▼</button><button class="txt" data-next="'+h.id+'">To next month</button><button class="del" data-del="'+h.id+'">'+(delArm===h.id?"Tap again to delete":"Delete habit")+'</button></div>';
     }
     out+='</section>';
   });
@@ -143,16 +187,132 @@ function openBackup(){
   $("rs").onclick=function(){try{var p=JSON.parse(t.value);if(!p||!Array.isArray(p.habits))throw 0;state=p;save();closeSheet();render();toast("Backup restored")}catch(e){toast("That text isn’t a valid backup")}};
   $("cx").onclick=closeSheet;$("ov").onclick=function(ev){if(ev.target.id==="ov")closeSheet()};
 }
-function shift(n){vm+=n;if(vm>11){vm=0;vy++}if(vm<0){vm=11;vy--}menuId=null;delArm=null;render()}
+function bindClose(){var c=$("cx");if(c)c.onclick=closeSheet;$("ov").onclick=function(ev){if(ev.target.id==="ov")closeSheet()}}
+function move(id,dir){var h=find(id),ix=[];state.habits.forEach(function(x,i){if(x.month===h.month)ix.push(i)});
+  var p=ix.map(function(i){return state.habits[i].id}).indexOf(id),q=p+dir;if(q<0||q>=ix.length)return;
+  var t=state.habits[ix[p]];state.habits[ix[p]]=state.habits[ix[q]];state.habits[ix[q]]=t;save();render()}
+function doneCount(h){var n=0;for(var k in h.days)if(h.days[k].d)n++;return n}
+function showWelcome(){
+  $("sheet").innerHTML='<div class="ov full"><div class="sheet" style="text-align:center"><div style="font-size:56px;line-height:1.2">⛓️</div><h3 style="font-size:26px">Welcome to Habit Months</h3><p>Tick a day, grow a chain. Track as many habits as you like, month by month, and see your streaks, goals and progress at a glance.</p><div class="row" style="justify-content:center"><button class="pri" id="go">Get started</button></div></div></div>';
+  $("go").onclick=function(){showName(true)}}
+function showName(tips){
+  $("sheet").innerHTML='<div class="ov full"><div class="sheet"><h3>What should we call you?</h3><p>Your name appears on the images you share, next to Habit Months, so people can tell whose record it is.</p><input id="un" maxlength="24" placeholder="Your username" value="'+esc(user)+'" aria-label="Username"><div class="row"><button class="pri" id="unok">Continue</button>'+(user&&!tips?'<button class="txt" id="cx">Cancel</button>':'')+'</div></div></div>';
+  function go(){var v=$("un").value.trim();if(!v){toast("Type a name first");return}user=v;try{localStorage.setItem("hm1user",v)}catch(e){}closeSheet();render();if(tips)openHelp(true);else try{localStorage.setItem("hm1seen","1")}catch(e){}}
+  $("unok").onclick=go;$("un").onkeydown=function(e){if(e.key==="Enter")go()};
+  if($("cx"))$("cx").onclick=closeSheet}
+function openHelp(first){$("sheet").innerHTML='<div class="ov'+(first?" full":"")+'" id="ov"><div class="sheet"><h3>Welcome to Habit Months</h3><p>Build chains of days. Here is how it works:</p><ul class="tips"><li>Add a habit at the bottom, then tap a day to link it to your chain. Miss a day and the chain breaks.</li><li>Press and hold a day, or tap its dot, to add a note.</li><li>Tap ⋯ on a habit to rename it, set a monthly goal, move it up or down, or delete it.</li><li>In a new month, tap Copy from previous months, or use To next month in a habit’s ⋯ menu.</li><li>Snapshot makes a shareable image of your month. Year shows all twelve months.</li><li>Your data stays on this phone. Tap Backup now and then and save the text somewhere safe.</li></ul><p style="margin:0 0 12px">Name on shared images: <b>'+esc(user||"not set")+'</b> <button class="txt" id="chn" style="margin-left:6px">Change</button></p><div class="row"><button class="pri" id="cx">Got it</button></div></div></div>';bindClose();$("chn").onclick=function(){showName(false)};if(first)$("cx").onclick=function(){closeSheet();try{localStorage.setItem("hm1seen","1")}catch(e){}}}
+function nextKey(k){var p=k.split("-"),y=+p[0],m=+p[1];if(m===12){y++;m=0}return y+"-"+pad(m+1)}
+function copyHabit(h,nk){var nm=h.name.toLowerCase();if(state.habits.some(function(x){return x.month===nk&&x.name.toLowerCase()===nm}))return false;state.habits.push({id:uid(),name:h.name,color:h.color,goal:h.goal,month:nk,days:{}});return true}
+function prevMonths(key){var seen={};state.habits.forEach(function(h){if(h.month<key)seen[h.month]=1});return Object.keys(seen).sort().reverse()}
+function openCopyPrev(sel){
+  var key=mk(vy,vm),pm=prevMonths(key);if(!pm.length)return;sel=sel||pm[0];
+  var cur=state.habits.filter(function(h){return h.month===key}).map(function(h){return h.name.toLowerCase()});
+  var opts=pm.map(function(k){var p=k.split("-");return'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+MN[+p[1]-1]+' '+p[0]+'</option>'}).join("");
+  var list=state.habits.filter(function(h){return h.month===sel}).map(function(h){var dup=cur.indexOf(h.name.toLowerCase())>=0;return'<label class="chk"><input type="checkbox" data-id="'+h.id+'"'+(dup?' disabled':' checked')+'><span style="color:'+h.color+'">●</span><span>'+esc(h.name)+(dup?' <span class="mute">(already added)</span>':'')+'</span></label>'}).join("");
+  $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>Copy from previous months</h3><p>Pick a month, then tick the habits to bring into '+MN[vm]+'.</p><select id="pmsel" aria-label="Month to copy from">'+opts+'</select><div style="margin:12px 0 4px">'+list+'</div><div class="row"><button class="pri" id="cpgo">Copy selected</button><button class="txt" id="cx">Cancel</button></div></div></div>';
+  $("pmsel").onchange=function(){openCopyPrev(this.value)};
+  $("cpgo").onclick=function(){var n=0;[].forEach.call(document.querySelectorAll("#sheet input[data-id]:checked"),function(c){if(copyHabit(find(c.dataset.id),key))n++});save();closeSheet();render();toast(n?n+(n===1?" habit":" habits")+" copied":"Nothing was selected")};
+  bindClose()}
+function rr(x,X,Y,W,H,R){if(W<=0)return;R=Math.min(R,W/2,H/2);x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath();x.fill()}
+function snapCanvas(th,hs,key){
+  var P=th==="dark"?{bg:"#0e1418",ink:"#e8eef2",mute:"#92a0ab",trk:"#26323a"}:{bg:"#f4f6f8",ink:"#14202b",mute:"#66737f",trk:"#dde3e8"};
+  var ld=(document.fonts&&document.fonts.load)?document.fonts.load('800 40px "Bricolage Grotesque"').catch(function(){}):Promise.resolve();
+  return ld.then(function(){
+    var cv=document.createElement("canvas");cv.width=cv.height=1080;var x=cv.getContext("2d"),F='"Bricolage Grotesque",system-ui,sans-serif',dim=new Date(vy,vm+1,0).getDate(),tot=0;
+    var st=hs.map(function(h){var s=stats(h,dim);tot+=s.done;return s});
+    x.fillStyle=P.bg;x.fillRect(0,0,1080,1080);x.textBaseline="alphabetic";
+    x.fillStyle=P.ink;x.font='800 76px '+F;x.fillText(MN[vm]+" "+vy,80,135);
+    x.fillStyle=P.mute;x.font='600 32px '+F;x.fillText(hs.length?tot+" days ticked across "+hs.length+(hs.length===1?" habit":" habits"):"No habits selected",80,190);
+    var top=245,n=Math.max(hs.length,1),bh=Math.min(150,(990-top)/n),sc=Math.max(.55,bh/150);
+    hs.forEach(function(h,i){var s=st[i],y=top+i*bh,tgt=h.goal||dim,pct=Math.min(1,s.done/tgt);
+      x.fillStyle=h.color;x.beginPath();x.arc(92,y+40*sc-10*sc,10*sc+2,0,7);x.fill();
+      x.fillStyle=P.ink;x.font='800 '+Math.round(38*sc)+'px '+F;x.textAlign="left";
+      var t=h.name,cut=false;while(x.measureText(t).width>520&&t.length>1){t=t.slice(0,-1);cut=true}
+      x.fillText(cut?t+"…":t,116,y+40*sc);
+      x.fillStyle=P.mute;x.font='600 '+Math.round(28*sc)+'px '+F;x.textAlign="right";
+      x.fillText((h.goal?s.done+"/"+h.goal+" goal":s.done+"/"+dim+" days")+" · best "+s.best,1000,y+40*sc);x.textAlign="left";
+      x.fillStyle=P.trk;rr(x,80,y+58*sc,920,14,7);x.fillStyle=h.color;rr(x,80,y+58*sc,920*pct,14,7);
+      var w=(920-(dim-1)*4)/dim;
+      for(var d=1;d<=dim;d++){var e=h.days[key+"-"+pad(d)];x.fillStyle=e&&e.d?h.color:P.trk;rr(x,80+(d-1)*(w+4),y+88*sc,w,24*sc,5)}
+    });
+    x.fillStyle=P.mute;x.font='600 26px '+F;x.textAlign="center";x.fillText("Habit Months"+(user?" - "+user:""),540,1045);x.textAlign="left";
+    return cv})}
+var snapTheme="dark";
+function openSnap(){
+  var key=mk(vy,vm),hs=state.habits.filter(function(h){return h.month===key}),blob=null,url=null,fname="habits-"+MN[vm].toLowerCase()+"-"+vy+".png";
+  var list=hs.map(function(h){return'<label class="chk" style="margin:0 0 8px"><input type="checkbox" data-s="'+h.id+'" checked><span style="color:'+h.color+'">●</span><span>'+esc(h.name)+'</span></label>'}).join("");
+  $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>Snapshot image</h3><p>Choose a look and the habits to include, then share or download.</p><div class="row" style="margin:0 0 10px"><button class="txt" id="thl">Light</button><button class="txt" id="thd">Dark</button></div><p style="margin:0 0 6px"><b>Habits to include</b></p><div id="sel" style="margin:0 0 10px">'+list+'</div><img id="sp" alt="Snapshot preview" style="width:100%;aspect-ratio:1;border-radius:12px;display:block;background:var(--empty)"><div class="row"><button class="pri" id="shr">Share</button><button class="txt" id="dl">Download</button><button class="txt" id="cx">Close</button></div></div></div>';
+  bindClose();
+  function pick(){var ids=[].map.call(document.querySelectorAll("#sel input:checked"),function(c){return c.dataset.s});return hs.filter(function(h){return ids.indexOf(h.id)>=0})}
+  function make(th){snapTheme=th;$("thl").className=th==="light"?"pri":"txt";$("thd").className=th==="dark"?"pri":"txt";
+    snapCanvas(th,pick(),key).then(function(cv){cv.toBlob(function(b){if(!b)return;blob=b;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$("sp").src=url},"image/png")})}
+  $("thl").onclick=function(){make("light")};$("thd").onclick=function(){make("dark")};
+  $("shr").onclick=function(){if(!blob)return;var f=new File([blob],fname,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:MN[vm]+" "+vy+" habits"}).catch(function(){});
+    else toast("Sharing isn’t supported here. Use Download.")};
+  $("dl").onclick=function(){if(!blob)return;var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();toast("Download started")};
+  [].forEach.call(document.querySelectorAll("#sel input"),function(c){c.onchange=function(){make(snapTheme)}});
+  make(snapTheme)}
+function pal(th){return th==="dark"?{bg:"#0e1418",ink:"#e8eef2",mute:"#92a0ab",trk:"#26323a"}:{bg:"#f4f6f8",ink:"#14202b",mute:"#66737f",trk:"#dde3e8"}}
+function yearCanvas(th,rows,end){
+  var P=pal(th),ld=(document.fonts&&document.fonts.load)?document.fonts.load('800 40px "Bricolage Grotesque"').catch(function(){}):Promise.resolve();
+  return ld.then(function(){
+    var cv=document.createElement("canvas");cv.width=cv.height=1080;var x=cv.getContext("2d"),F='"Bricolage Grotesque",system-ui,sans-serif',tot=0,k=end+1,w=(920-(k-1)*8)/k;
+    var cnt=rows.map(function(r){var t=0;for(var m=0;m<=end;m++)if(r.m[m])t+=doneCount(r.m[m]);tot+=t;return t});
+    x.fillStyle=P.bg;x.fillRect(0,0,1080,1080);x.textBaseline="alphabetic";x.textAlign="left";
+    x.fillStyle=P.ink;x.font='800 76px '+F;x.fillText(vy+" overview",80,135);
+    x.fillStyle=P.mute;x.font='600 32px '+F;x.fillText(MN[0]+(end?" to "+MN[end]:"")+" · "+(rows.length?tot+" days ticked across "+rows.length+(rows.length===1?" habit":" habits"):"No habits selected"),80,190);
+    x.font='600 22px '+F;x.textAlign="center";
+    for(var m=0;m<=end;m++)x.fillText(MN[m].slice(0,3),80+m*(w+8)+w/2,238);
+    x.textAlign="left";
+    var top=262,n=Math.max(rows.length,1),bh=Math.min(130,(990-top)/n),sc=Math.max(.55,bh/130);
+    rows.forEach(function(r,i){var y=top+i*bh;
+      x.fillStyle=r.c;x.beginPath();x.arc(92,y+30*sc-8*sc,10*sc+2,0,7);x.fill();
+      x.fillStyle=P.ink;x.font='800 '+Math.round(36*sc)+'px '+F;
+      var t=r.n,cut=false;while(x.measureText(t).width>520&&t.length>1){t=t.slice(0,-1);cut=true}
+      x.fillText(cut?t+"…":t,116,y+30*sc);
+      x.fillStyle=P.mute;x.font='600 '+Math.round(28*sc)+'px '+F;x.textAlign="right";x.fillText(cnt[i]+" days",1000,y+30*sc);x.textAlign="left";
+      for(var m=0;m<=end;m++){var h=r.m[m],dm=new Date(vy,m+1,0).getDate(),nn=h?doneCount(h):0,fr=Math.min(1,nn/dm),cx=80+m*(w+8),cy=y+46*sc,ch=52*sc;
+        x.fillStyle=P.trk;rr(x,cx,cy,w,ch,10);
+        if(nn>0){x.globalAlpha=.2+.8*fr;x.fillStyle=r.c;rr(x,cx,cy,w,ch,10);x.globalAlpha=1}
+        if(h){x.fillStyle=fr>.55?"#fff":P.ink;x.font='700 '+Math.round(24*sc)+'px '+F;x.textAlign="center";x.fillText(nn,cx+w/2,cy+ch*.66);x.textAlign="left"}}
+    });
+    x.fillStyle=P.mute;x.font='600 26px '+F;x.textAlign="center";x.fillText("Habit Months"+(user?" - "+user:""),540,1045);x.textAlign="left";
+    return cv})}
+function openYearSnap(){
+  var end=vm,blob=null,url=null,rows=[],fname="";
+  var opts=MN.map(function(m,i){return'<option value="'+i+'"'+(i===end?' selected':'')+'>'+m+'</option>'}).join("");
+  $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>Year snapshot</h3><p>Choose the last month to include, a look, and the habits.</p><select id="yend" aria-label="Last month to include">'+opts+'</select><div class="row" style="margin:10px 0"><button class="txt" id="thl">Light</button><button class="txt" id="thd">Dark</button></div><p style="margin:0 0 6px"><b>Habits to include</b></p><div id="sel" style="margin:0 0 10px"></div><img id="sp" alt="Year snapshot preview" style="width:100%;aspect-ratio:1;border-radius:12px;display:block;background:var(--empty)"><div class="row"><button class="pri" id="shr">Share</button><button class="txt" id="dl">Download</button><button class="txt" id="cx">Close</button></div></div></div>';
+  bindClose();
+  function collect(){var map={},ord=[];state.habits.forEach(function(h){var mi=+h.month.slice(5)-1;if(h.month.slice(0,4)===""+vy&&mi<=end){var k=h.name.toLowerCase();if(!map[k]){map[k]={k:k,n:h.name,c:h.color,m:{}};ord.push(k)}map[k].m[mi]=h}});return ord.map(function(k){return map[k]})}
+  function pick(){var ids=[].map.call(document.querySelectorAll("#sel input:checked"),function(c){return c.dataset.s});return rows.filter(function(r){return ids.indexOf(r.k)>=0})}
+  function make(th){snapTheme=th;$("thl").className=th==="light"?"pri":"txt";$("thd").className=th==="dark"?"pri":"txt";
+    fname="habits-"+vy+"-january-to-"+MN[end].toLowerCase()+".png";
+    yearCanvas(th,pick(),end).then(function(cv){cv.toBlob(function(b){if(!b)return;blob=b;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$("sp").src=url},"image/png")})}
+  function list(){rows=collect();$("sel").innerHTML=rows.map(function(r){return'<label class="chk" style="margin:0 0 8px"><input type="checkbox" data-s="'+esc(r.k)+'" checked><span style="color:'+r.c+'">●</span><span>'+esc(r.n)+'</span></label>'}).join("")||'<p>No habits recorded for these months yet.</p>';
+    [].forEach.call(document.querySelectorAll("#sel input"),function(c){c.onchange=function(){make(snapTheme)}})}
+  $("yend").onchange=function(){end=+this.value;list();make(snapTheme)};
+  $("thl").onclick=function(){make("light")};$("thd").onclick=function(){make("dark")};
+  $("shr").onclick=function(){if(!blob)return;var f=new File([blob],fname,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:vy+" habits overview"}).catch(function(){});
+    else toast("Sharing isn’t supported here. Use Download.")};
+  $("dl").onclick=function(){if(!blob)return;var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();toast("Download started")};
+  list();make(snapTheme)}
+function renderYear(){
+  $("title").innerHTML=vy+"<small>overview</small>";var rows={},order=[],out="";
+  state.habits.forEach(function(h){if(h.month.slice(0,4)===""+vy){var k=h.name.toLowerCase();if(!rows[k]){rows[k]={n:h.name,c:h.color,m:{}};order.push(k)}rows[k].m[+h.month.slice(5)-1]=h}});
+  $("count").textContent=order.length+(order.length===1?" habit":" habits")+" this year";
+  if(!order.length)out='<div class="empty">No habits recorded in '+vy+' yet.</div>';
+  var lab="JFMAMJJASOND".split("").map(function(x){return"<span>"+x+"</span>"}).join("");
+  order.forEach(function(k){var r=rows[k],tot=0,cells="";
+    for(var m=0;m<12;m++){var h=r.m[m],dm=new Date(vy,m+1,0).getDate(),n=h?doneCount(h):0;tot+=n;
+      cells+='<div class="ym" style="--o:'+(h?(.2+.8*Math.min(1,n/dm)).toFixed(2):.08)+'"><b>'+(h?n:"")+'</b></div>'}
+    out+='<section class="card" style="--c:'+r.c+'"><div class="ch"><h2>'+esc(r.n)+'</h2><span class="mute">'+tot+' days</span></div><div class="yg" style="margin-top:8px">'+cells+'</div><div class="yl">'+lab+'</div></section>'});
+  $("list").innerHTML=out}
+function shift(n){if(view==="year"){vy+=n}else{vm+=n;if(vm>11){vm=0;vy++}if(vm<0){vm=11;vy--}}menuId=null;delArm=null;render()}
 $("prev").onclick=function(){shift(-1)};$("next").onclick=function(){shift(1)};
-$("bk").onclick=openBackup;
-$("copy").onclick=function(){
-  var key=mk(vy,vm),ny=vm===11?vy+1:vy,nm=(vm+1)%12,nk=mk(ny,nm),n=0;
-  var have=state.habits.filter(function(h){return h.month===nk}).map(function(h){return h.name.toLowerCase()});
-  state.habits.filter(function(h){return h.month===key}).forEach(function(h){
-    if(have.indexOf(h.name.toLowerCase())<0){state.habits.push({id:uid(),name:h.name,color:h.color,month:nk,days:{}});n++}});
-  save();toast(n?n+(n===1?" habit":" habits")+" copied to "+MN[nm]:"Nothing new to copy to "+MN[nm]);
-};
+$("bk").onclick=openBackup;$("snap").onclick=function(){if(view==="year")openYearSnap();else openSnap()};$("hp").onclick=function(){openHelp()};
+$("yr").onclick=function(){view=view==="year"?"month":"year";$("yr").textContent=view==="year"?"Month":"Year";menuId=null;render()};
 COLORS.forEach(function(c,i){var b=document.createElement("button");b.className="sw"+(i===0?" sel":"");b.style.setProperty("--c",c);b.setAttribute("aria-label","Colour "+(i+1));b.onclick=function(){newColor=i;[].forEach.call($("sws").children,function(x,j){x.className="sw"+(j===i?" sel":"")})};$("sws").appendChild(b)});
 function addHabit(){var v=$("nm").value.trim();if(!v){toast("Type a habit name first");return}
   state.habits.push({id:uid(),name:v,color:COLORS[newColor],month:mk(vy,vm),days:{}});$("nm").value="";save();render()}
@@ -167,9 +327,16 @@ L.addEventListener("click",function(e){
     if(t.closest(".dot")){openNote(d.dataset.h,d.dataset.d);return}
     toggle(d.dataset.h,d.dataset.d);return}
   var m=t.closest("[data-menu]");if(m){menuId=menuId===m.dataset.menu?null:m.dataset.menu;delArm=null;render();return}
-  var r=t.closest("[data-rename]");if(r){var v=$("rn").value.trim();if(v){find(r.dataset.rename).name=v;menuId=null;save();render()}return}
+  var r=t.closest("[data-rename]");if(r){var v=$("rn").value.trim(),hh=find(r.dataset.rename),g=parseInt($("gl").value,10);if(v){hh.name=v;if(g>0)hh.goal=Math.min(g,31);else delete hh.goal;menuId=null;save();render()}return}
+  var u=t.closest("[data-up],[data-dn]");if(u){move(u.dataset.up||u.dataset.dn,u.dataset.up?-1:1);return}
+  var nx=t.closest("[data-next]");if(nx){var h2=find(nx.dataset.next),nk=nextKey(h2.month),pp=nk.split("-");toast(copyHabit(h2,nk)?"Added to "+MN[+pp[1]-1]+" "+pp[0]:"Already in "+MN[+pp[1]-1]);save();return}
+  if(t.closest("[data-cpv]")){openCopyPrev();return}
   var x=t.closest("[data-del]");if(x){if(delArm===x.dataset.del){state.habits=state.habits.filter(function(h){return h.id!==delArm});delArm=null;menuId=null;save();render();toast("Habit deleted")}else{delArm=x.dataset.del;render()}}
 });
 save();render();
+var seen=false;try{user=localStorage.getItem("hm1user")||"";seen=!!localStorage.getItem("hm1seen")}catch(e){}
+$("who").textContent=user;
+if(!user){if(!seen&&!state.habits.length)showWelcome();else showName(false)}
+else if(!seen&&!state.habits.length)openHelp(true);
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script></body></html>
