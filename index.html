@@ -308,10 +308,11 @@ function renderYear(){
     for(var m=0;m<12;m++){var h=r.m[m],dm=new Date(vy,m+1,0).getDate(),n=h?doneCount(h):0;tot+=n;
       cells+='<div class="ym" style="--o:'+(h?(.2+.8*Math.min(1,n/dm)).toFixed(2):.08)+'"><b>'+(h?n:"")+'</b></div>'}
     out+='<section class="card" style="--c:'+r.c+'"><div class="ch"><h2>'+esc(r.n)+'</h2><span class="mute">'+tot+' days</span></div><div class="yg" style="margin-top:8px">'+cells+'</div><div class="yl">'+lab+'</div></section>'});
+  if(order.length)out+='<div class="row" style="margin-top:4px"><button class="pri" data-ysnap="1" style="width:100%">Snapshot year overview (January to '+MN[vm]+')</button></div>';
   $("list").innerHTML=out}
 function shift(n){if(view==="year"){vy+=n}else{vm+=n;if(vm>11){vm=0;vy++}if(vm<0){vm=11;vy--}}menuId=null;delArm=null;render()}
 $("prev").onclick=function(){shift(-1)};$("next").onclick=function(){shift(1)};
-$("bk").onclick=openBackup;$("snap").onclick=function(){if(view==="year")openYearSnap();else openSnap()};$("hp").onclick=function(){openHelp()};
+$("bk").onclick=openBackup;$("snap").onclick=openSnap;$("hp").onclick=function(){openHelp()};
 $("yr").onclick=function(){view=view==="year"?"month":"year";$("yr").textContent=view==="year"?"Month":"Year";menuId=null;render()};
 COLORS.forEach(function(c,i){var b=document.createElement("button");b.className="sw"+(i===0?" sel":"");b.style.setProperty("--c",c);b.setAttribute("aria-label","Colour "+(i+1));b.onclick=function(){newColor=i;[].forEach.call($("sws").children,function(x,j){x.className="sw"+(j===i?" sel":"")})};$("sws").appendChild(b)});
 function addHabit(){var v=$("nm").value.trim();if(!v){toast("Type a habit name first");return}
@@ -331,6 +332,7 @@ L.addEventListener("click",function(e){
   var u=t.closest("[data-up],[data-dn]");if(u){move(u.dataset.up||u.dataset.dn,u.dataset.up?-1:1);return}
   var nx=t.closest("[data-next]");if(nx){var h2=find(nx.dataset.next),nk=nextKey(h2.month),pp=nk.split("-");toast(copyHabit(h2,nk)?"Added to "+MN[+pp[1]-1]+" "+pp[0]:"Already in "+MN[+pp[1]-1]);save();return}
   if(t.closest("[data-cpv]")){openCopyPrev();return}
+  if(t.closest("[data-ysnap]")){openYearSnap();return}
   var x=t.closest("[data-del]");if(x){if(delArm===x.dataset.del){state.habits=state.habits.filter(function(h){return h.id!==delArm});delArm=null;menuId=null;save();render();toast("Habit deleted")}else{delArm=x.dataset.del;render()}}
 });
 save();render();
