@@ -119,6 +119,21 @@ var COLORS=["#0f766e","#c2410c","#7c3aed","#2563eb","#be185d","#4d7c0f"];
 var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
 var state={habits:[]},storageOK=true;
 try{var raw=localStorage.getItem("hm1");if(raw){var p=JSON.parse(raw);if(p&&Array.isArray(p.habits))state=p}}catch(e){}
+state=migrate(state);
+function migrate(s){
+  if(!s||!Array.isArray(s.habits))s={habits:[]};
+  var n0=Date.now(),mx={};
+  s.habits.forEach(function(h){if(typeof h.o==="number"&&(mx[h.month]||0)<h.o)mx[h.month]=h.o});
+  s.habits.forEach(function(h){
+    if(!h.id)h.id=uid();if(!h.days)h.days={};
+    if(typeof h.t!=="number")h.t=n0;
+    if(typeof h.o!=="number"){mx[h.month]=(mx[h.month]||0)+1000;h.o=mx[h.month]}
+    for(var k in h.days){var e=h.days[k];e.d=e.d?1:0;e.n=typeof e.n==="string"?e.n:"";if(typeof e.t!=="number")e.t=n0}
+  });
+  s.v=2;if(!s.dev)s.dev=uid();return s}
+function live(){return state.habits.filter(function(h){return!h.x})}
+function mh(key){return live().filter(function(h){return h.month===key}).sort(function(a,b){return a.o-b.o})}
+function nextO(key){var m=0;state.habits.forEach(function(h){if(h.month===key&&h.o>m)m=h.o});return m+1000}
 function save(){try{localStorage.setItem("hm1",JSON.stringify(state));storageOK=true}catch(e){storageOK=false}document.getElementById("warn").hidden=storageOK}
 var user="",view="month",now=new Date(),vy=now.getFullYear(),vm=now.getMonth(),newColor=0,menuId=null,delArm=null,longFired=false,timer=null;
 function pad(n){return n<10?"0"+n:""+n}
@@ -140,7 +155,7 @@ function render(){
   $("hint").hidden=$("addsec").hidden=(view==="year");$("who").textContent=user;
   if(view==="year"){renderYear();return}
   $("title").innerHTML=MN[vm]+"<small>"+vy+"</small>";
-  var key=mk(vy,vm),hs=state.habits.filter(function(h){return h.month===key});
+  var key=mk(vy,vm),hs=mh(key);
   $("count").textContent=hs.length+(hs.length===1?" habit":" habits");
   var dim=new Date(vy,vm+1,0).getDate(),first=new Date(vy,vm,1).getDay(),out="";
   if(!hs.length){var pm=prevMonths(key);out='<div class="empty">No habits for '+MN[vm]+' yet.<br>'+(pm.length?'Bring habits over from an earlier month, or add one below.<br><button class="pri" style="margin-top:12px" data-cpv="1">Copy from previous months</button>':'Add your first one below.')+'</div>'}
@@ -169,7 +184,7 @@ function render(){
 }
 function find(id){return state.habits.filter(function(h){return h.id===id})[0]}
 function toggle(id,dk){var h=find(id),e=h.days[dk]||{d:0,n:""};e.d=e.d?0:1;setDay(h,dk,e);save();render()}
-function setDay(h,dk,e){if(!e.d&&!e.n)delete h.days[dk];else h.days[dk]=e}
+function setDay(h,dk,e){e.t=Date.now();h.days[dk]=e}
 function closeSheet(){$("sheet").innerHTML=""}
 function openNote(id,dk){
   var h=find(id),e=h.days[dk]||{d:0,n:""},p=dk.split("-"),label=MN[+p[1]-1]+" "+(+p[2]);
@@ -184,31 +199,30 @@ function openBackup(){
   $("cp").onclick=function(){t.focus();t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}
     if(!ok&&navigator.clipboard){navigator.clipboard.writeText(t.value).then(function(){toast("Copied")},function(){toast("Select the text and copy it by hand")});return}
     toast(ok?"Copied":"Select the text and copy it by hand")};
-  $("rs").onclick=function(){try{var p=JSON.parse(t.value);if(!p||!Array.isArray(p.habits))throw 0;state=p;save();closeSheet();render();toast("Backup restored")}catch(e){toast("That text isn’t a valid backup")}};
+  $("rs").onclick=function(){try{var p=JSON.parse(t.value);if(!p||!Array.isArray(p.habits))throw 0;state=migrate(p);save();closeSheet();render();toast("Backup restored")}catch(e){toast("That text isn’t a valid backup")}};
   $("cx").onclick=closeSheet;$("ov").onclick=function(ev){if(ev.target.id==="ov")closeSheet()};
 }
 function bindClose(){var c=$("cx");if(c)c.onclick=closeSheet;$("ov").onclick=function(ev){if(ev.target.id==="ov")closeSheet()}}
-function move(id,dir){var h=find(id),ix=[];state.habits.forEach(function(x,i){if(x.month===h.month)ix.push(i)});
-  var p=ix.map(function(i){return state.habits[i].id}).indexOf(id),q=p+dir;if(q<0||q>=ix.length)return;
-  var t=state.habits[ix[p]];state.habits[ix[p]]=state.habits[ix[q]];state.habits[ix[q]]=t;save();render()}
+function move(id,dir){var h=find(id),L=mh(h.month),p=L.map(function(x){return x.id}).indexOf(id),q=p+dir;if(q<0||q>=L.length)return;
+  var a=L[p],b=L[q],t=a.o,n=Date.now();a.o=b.o;b.o=t;a.t=n;b.t=n;save();render()}
 function doneCount(h){var n=0;for(var k in h.days)if(h.days[k].d)n++;return n}
 function showWelcome(){
   $("sheet").innerHTML='<div class="ov full"><div class="sheet" style="text-align:center"><div style="font-size:56px;line-height:1.2">⛓️</div><h3 style="font-size:26px">Welcome to Habit Months</h3><p>Tick a day, grow a chain. Track as many habits as you like, month by month, and see your streaks, goals and progress at a glance.</p><div class="row" style="justify-content:center"><button class="pri" id="go">Get started</button></div></div></div>';
   $("go").onclick=function(){showName(true)}}
 function showName(tips){
   $("sheet").innerHTML='<div class="ov full"><div class="sheet"><h3>What should we call you?</h3><p>Your name appears on the images you share, next to Habit Months, so people can tell whose record it is.</p><input id="un" maxlength="24" placeholder="Your username" value="'+esc(user)+'" aria-label="Username"><div class="row"><button class="pri" id="unok">Continue</button>'+(user&&!tips?'<button class="txt" id="cx">Cancel</button>':'')+'</div></div></div>';
-  function go(){var v=$("un").value.trim();if(!v){toast("Type a name first");return}user=v;try{localStorage.setItem("hm1user",v)}catch(e){}closeSheet();render();if(tips)openHelp(true);else try{localStorage.setItem("hm1seen","1")}catch(e){}}
+  function go(){var v=$("un").value.trim();if(!v){toast("Type a name first");return}user=v;state.p={u:v,t:Date.now()};save();try{localStorage.setItem("hm1user",v)}catch(e){}closeSheet();render();if(tips)openHelp(true);else try{localStorage.setItem("hm1seen","1")}catch(e){}}
   $("unok").onclick=go;$("un").onkeydown=function(e){if(e.key==="Enter")go()};
   if($("cx"))$("cx").onclick=closeSheet}
-function openHelp(first){$("sheet").innerHTML='<div class="ov'+(first?" full":"")+'" id="ov"><div class="sheet"><h3>Welcome to Habit Months</h3><p>Build chains of days. Here is how it works:</p><ul class="tips"><li>Add a habit at the bottom, then tap a day to link it to your chain. Miss a day and the chain breaks.</li><li>Press and hold a day, or tap its dot, to add a note.</li><li>Tap ⋯ on a habit to rename it, set a monthly goal, move it up or down, or delete it.</li><li>In a new month, tap Copy from previous months, or use To next month in a habit’s ⋯ menu.</li><li>Snapshot makes a shareable image of your month. Year shows all twelve months.</li><li>Your data stays on this phone. Tap Backup now and then and save the text somewhere safe.</li></ul><p style="margin:0 0 12px">Name on shared images: <b>'+esc(user||"not set")+'</b> <button class="txt" id="chn" style="margin-left:6px">Change</button></p><div class="row"><button class="pri" id="cx">Got it</button></div></div></div>';bindClose();$("chn").onclick=function(){showName(false)};if(first)$("cx").onclick=function(){closeSheet();try{localStorage.setItem("hm1seen","1")}catch(e){}}}
+function openHelp(first){$("sheet").innerHTML='<div class="ov'+(first?" full":"")+'" id="ov"><div class="sheet"><h3>Welcome to Habit Months</h3><p>Build chains of days. Here is how it works:</p><ul class="tips"><li>Add a habit at the bottom, then tap a day to link it to your chain. Miss a day and the chain breaks.</li><li>Press and hold a day, or tap its dot, to add a note.</li><li>Tap ⋯ on a habit to rename it, set a monthly goal, move it up or down, or delete it.</li><li>In a new month, tap Copy from previous months, or use To next month in a habit’s ⋯ menu.</li><li>Snapshot makes a shareable image of the month you are viewing, or of the year when you are in the Year view.</li><li>Your data stays on this phone. Tap Backup now and then and save the text somewhere safe.</li></ul><p style="margin:0 0 12px">Name on shared images: <b>'+esc(user||"not set")+'</b> <button class="txt" id="chn" style="margin-left:6px">Change</button></p><div class="row"><button class="pri" id="cx">Got it</button></div></div></div>';bindClose();$("chn").onclick=function(){showName(false)};if(first)$("cx").onclick=function(){closeSheet();try{localStorage.setItem("hm1seen","1")}catch(e){}}}
 function nextKey(k){var p=k.split("-"),y=+p[0],m=+p[1];if(m===12){y++;m=0}return y+"-"+pad(m+1)}
-function copyHabit(h,nk){var nm=h.name.toLowerCase();if(state.habits.some(function(x){return x.month===nk&&x.name.toLowerCase()===nm}))return false;state.habits.push({id:uid(),name:h.name,color:h.color,goal:h.goal,month:nk,days:{}});return true}
-function prevMonths(key){var seen={};state.habits.forEach(function(h){if(h.month<key)seen[h.month]=1});return Object.keys(seen).sort().reverse()}
+function copyHabit(h,nk){var nm=h.name.toLowerCase();if(live().some(function(x){return x.month===nk&&x.name.toLowerCase()===nm}))return false;state.habits.push({id:uid(),name:h.name,color:h.color,goal:h.goal,month:nk,o:nextO(nk),t:Date.now(),days:{}});return true}
+function prevMonths(key){var seen={};live().forEach(function(h){if(h.month<key)seen[h.month]=1});return Object.keys(seen).sort().reverse()}
 function openCopyPrev(sel){
   var key=mk(vy,vm),pm=prevMonths(key);if(!pm.length)return;sel=sel||pm[0];
-  var cur=state.habits.filter(function(h){return h.month===key}).map(function(h){return h.name.toLowerCase()});
+  var cur=mh(key).map(function(h){return h.name.toLowerCase()});
   var opts=pm.map(function(k){var p=k.split("-");return'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+MN[+p[1]-1]+' '+p[0]+'</option>'}).join("");
-  var list=state.habits.filter(function(h){return h.month===sel}).map(function(h){var dup=cur.indexOf(h.name.toLowerCase())>=0;return'<label class="chk"><input type="checkbox" data-id="'+h.id+'"'+(dup?' disabled':' checked')+'><span style="color:'+h.color+'">●</span><span>'+esc(h.name)+(dup?' <span class="mute">(already added)</span>':'')+'</span></label>'}).join("");
+  var list=mh(sel).map(function(h){var dup=cur.indexOf(h.name.toLowerCase())>=0;return'<label class="chk"><input type="checkbox" data-id="'+h.id+'"'+(dup?' disabled':' checked')+'><span style="color:'+h.color+'">●</span><span>'+esc(h.name)+(dup?' <span class="mute">(already added)</span>':'')+'</span></label>'}).join("");
   $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>Copy from previous months</h3><p>Pick a month, then tick the habits to bring into '+MN[vm]+'.</p><select id="pmsel" aria-label="Month to copy from">'+opts+'</select><div style="margin:12px 0 4px">'+list+'</div><div class="row"><button class="pri" id="cpgo">Copy selected</button><button class="txt" id="cx">Cancel</button></div></div></div>';
   $("pmsel").onchange=function(){openCopyPrev(this.value)};
   $("cpgo").onclick=function(){var n=0;[].forEach.call(document.querySelectorAll("#sheet input[data-id]:checked"),function(c){if(copyHabit(find(c.dataset.id),key))n++});save();closeSheet();render();toast(n?n+(n===1?" habit":" habits")+" copied":"Nothing was selected")};
@@ -239,7 +253,7 @@ function snapCanvas(th,hs,key){
     return cv})}
 var snapTheme="dark";
 function openSnap(){
-  var key=mk(vy,vm),hs=state.habits.filter(function(h){return h.month===key}),blob=null,url=null,fname="habits-"+MN[vm].toLowerCase()+"-"+vy+".png";
+  var key=mk(vy,vm),hs=mh(key),blob=null,url=null,fname="habits-"+MN[vm].toLowerCase()+"-"+vy+".png";
   var list=hs.map(function(h){return'<label class="chk" style="margin:0 0 8px"><input type="checkbox" data-s="'+h.id+'" checked><span style="color:'+h.color+'">●</span><span>'+esc(h.name)+'</span></label>'}).join("");
   $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>Snapshot image</h3><p>Choose a look and the habits to include, then share or download.</p><div class="row" style="margin:0 0 10px"><button class="txt" id="thl">Light</button><button class="txt" id="thd">Dark</button></div><p style="margin:0 0 6px"><b>Habits to include</b></p><div id="sel" style="margin:0 0 10px">'+list+'</div><img id="sp" alt="Snapshot preview" style="width:100%;aspect-ratio:1;border-radius:12px;display:block;background:var(--empty)"><div class="row"><button class="pri" id="shr">Share</button><button class="txt" id="dl">Download</button><button class="txt" id="cx">Close</button></div></div></div>';
   bindClose();
@@ -284,7 +298,7 @@ function openYearSnap(){
   var opts=MN.map(function(m,i){return'<option value="'+i+'"'+(i===end?' selected':'')+'>'+m+'</option>'}).join("");
   $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>Year snapshot</h3><p>Choose the last month to include, a look, and the habits.</p><select id="yend" aria-label="Last month to include">'+opts+'</select><div class="row" style="margin:10px 0"><button class="txt" id="thl">Light</button><button class="txt" id="thd">Dark</button></div><p style="margin:0 0 6px"><b>Habits to include</b></p><div id="sel" style="margin:0 0 10px"></div><img id="sp" alt="Year snapshot preview" style="width:100%;aspect-ratio:1;border-radius:12px;display:block;background:var(--empty)"><div class="row"><button class="pri" id="shr">Share</button><button class="txt" id="dl">Download</button><button class="txt" id="cx">Close</button></div></div></div>';
   bindClose();
-  function collect(){var map={},ord=[];state.habits.forEach(function(h){var mi=+h.month.slice(5)-1;if(h.month.slice(0,4)===""+vy&&mi<=end){var k=h.name.toLowerCase();if(!map[k]){map[k]={k:k,n:h.name,c:h.color,m:{}};ord.push(k)}map[k].m[mi]=h}});return ord.map(function(k){return map[k]})}
+  function collect(){var map={},ord=[];live().forEach(function(h){var mi=+h.month.slice(5)-1;if(h.month.slice(0,4)===""+vy&&mi<=end){var k=h.name.toLowerCase();if(!map[k]){map[k]={k:k,n:h.name,c:h.color,m:{}};ord.push(k)}map[k].m[mi]=h}});return ord.map(function(k){return map[k]})}
   function pick(){var ids=[].map.call(document.querySelectorAll("#sel input:checked"),function(c){return c.dataset.s});return rows.filter(function(r){return ids.indexOf(r.k)>=0})}
   function make(th){snapTheme=th;$("thl").className=th==="light"?"pri":"txt";$("thd").className=th==="dark"?"pri":"txt";
     fname="habits-"+vy+"-january-to-"+MN[end].toLowerCase()+".png";
@@ -300,7 +314,7 @@ function openYearSnap(){
   list();make(snapTheme)}
 function renderYear(){
   $("title").innerHTML=vy+"<small>overview</small>";var rows={},order=[],out="";
-  state.habits.forEach(function(h){if(h.month.slice(0,4)===""+vy){var k=h.name.toLowerCase();if(!rows[k]){rows[k]={n:h.name,c:h.color,m:{}};order.push(k)}rows[k].m[+h.month.slice(5)-1]=h}});
+  live().forEach(function(h){if(h.month.slice(0,4)===""+vy){var k=h.name.toLowerCase();if(!rows[k]){rows[k]={n:h.name,c:h.color,m:{}};order.push(k)}rows[k].m[+h.month.slice(5)-1]=h}});
   $("count").textContent=order.length+(order.length===1?" habit":" habits")+" this year";
   if(!order.length)out='<div class="empty">No habits recorded in '+vy+' yet.</div>';
   var lab="JFMAMJJASOND".split("").map(function(x){return"<span>"+x+"</span>"}).join("");
@@ -308,15 +322,14 @@ function renderYear(){
     for(var m=0;m<12;m++){var h=r.m[m],dm=new Date(vy,m+1,0).getDate(),n=h?doneCount(h):0;tot+=n;
       cells+='<div class="ym" style="--o:'+(h?(.2+.8*Math.min(1,n/dm)).toFixed(2):.08)+'"><b>'+(h?n:"")+'</b></div>'}
     out+='<section class="card" style="--c:'+r.c+'"><div class="ch"><h2>'+esc(r.n)+'</h2><span class="mute">'+tot+' days</span></div><div class="yg" style="margin-top:8px">'+cells+'</div><div class="yl">'+lab+'</div></section>'});
-  if(order.length)out+='<div class="row" style="margin-top:4px"><button class="pri" data-ysnap="1" style="width:100%">Snapshot year overview (January to '+MN[vm]+')</button></div>';
-  $("list").innerHTML=out}
+    $("list").innerHTML=out}
 function shift(n){if(view==="year"){vy+=n}else{vm+=n;if(vm>11){vm=0;vy++}if(vm<0){vm=11;vy--}}menuId=null;delArm=null;render()}
 $("prev").onclick=function(){shift(-1)};$("next").onclick=function(){shift(1)};
-$("bk").onclick=openBackup;$("snap").onclick=openSnap;$("hp").onclick=function(){openHelp()};
+$("bk").onclick=openBackup;$("snap").onclick=function(){if(view==="year")openYearSnap();else openSnap()};$("hp").onclick=function(){openHelp()};
 $("yr").onclick=function(){view=view==="year"?"month":"year";$("yr").textContent=view==="year"?"Month":"Year";menuId=null;render()};
 COLORS.forEach(function(c,i){var b=document.createElement("button");b.className="sw"+(i===0?" sel":"");b.style.setProperty("--c",c);b.setAttribute("aria-label","Colour "+(i+1));b.onclick=function(){newColor=i;[].forEach.call($("sws").children,function(x,j){x.className="sw"+(j===i?" sel":"")})};$("sws").appendChild(b)});
 function addHabit(){var v=$("nm").value.trim();if(!v){toast("Type a habit name first");return}
-  state.habits.push({id:uid(),name:v,color:COLORS[newColor],month:mk(vy,vm),days:{}});$("nm").value="";save();render()}
+  state.habits.push({id:uid(),name:v,color:COLORS[newColor],month:mk(vy,vm),o:nextO(mk(vy,vm)),t:Date.now(),days:{}});$("nm").value="";save();render()}
 $("addbtn").onclick=addHabit;$("nm").onkeydown=function(e){if(e.key==="Enter")addHabit()};
 var L=$("list");
 L.addEventListener("pointerdown",function(e){var d=e.target.closest(".day");if(!d||e.target.closest(".dot"))return;longFired=false;clearTimeout(timer);timer=setTimeout(function(){longFired=true;openNote(d.dataset.h,d.dataset.d)},500)});
@@ -328,16 +341,16 @@ L.addEventListener("click",function(e){
     if(t.closest(".dot")){openNote(d.dataset.h,d.dataset.d);return}
     toggle(d.dataset.h,d.dataset.d);return}
   var m=t.closest("[data-menu]");if(m){menuId=menuId===m.dataset.menu?null:m.dataset.menu;delArm=null;render();return}
-  var r=t.closest("[data-rename]");if(r){var v=$("rn").value.trim(),hh=find(r.dataset.rename),g=parseInt($("gl").value,10);if(v){hh.name=v;if(g>0)hh.goal=Math.min(g,31);else delete hh.goal;menuId=null;save();render()}return}
+  var r=t.closest("[data-rename]");if(r){var v=$("rn").value.trim(),hh=find(r.dataset.rename),g=parseInt($("gl").value,10);if(v){hh.name=v;if(g>0)hh.goal=Math.min(g,31);else delete hh.goal;hh.t=Date.now();menuId=null;save();render()}return}
   var u=t.closest("[data-up],[data-dn]");if(u){move(u.dataset.up||u.dataset.dn,u.dataset.up?-1:1);return}
   var nx=t.closest("[data-next]");if(nx){var h2=find(nx.dataset.next),nk=nextKey(h2.month),pp=nk.split("-");toast(copyHabit(h2,nk)?"Added to "+MN[+pp[1]-1]+" "+pp[0]:"Already in "+MN[+pp[1]-1]);save();return}
   if(t.closest("[data-cpv]")){openCopyPrev();return}
-  if(t.closest("[data-ysnap]")){openYearSnap();return}
-  var x=t.closest("[data-del]");if(x){if(delArm===x.dataset.del){state.habits=state.habits.filter(function(h){return h.id!==delArm});delArm=null;menuId=null;save();render();toast("Habit deleted")}else{delArm=x.dataset.del;render()}}
+  var x=t.closest("[data-del]");if(x){if(delArm===x.dataset.del){var dh=find(delArm);if(dh){dh.x=1;dh.t=Date.now()}delArm=null;menuId=null;save();render();toast("Habit deleted")}else{delArm=x.dataset.del;render()}}
 });
 save();render();
 var seen=false;try{user=localStorage.getItem("hm1user")||"";seen=!!localStorage.getItem("hm1seen")}catch(e){}
 $("who").textContent=user;
+if(user&&(!state.p||state.p.u!==user)){state.p={u:user,t:Date.now()};save()}
 if(!user){if(!seen&&!state.habits.length)showWelcome();else showName(false)}
 else if(!seen&&!state.habits.length)openHelp(true);
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
