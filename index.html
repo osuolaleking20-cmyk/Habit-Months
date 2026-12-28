@@ -1,7 +1,9 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <title>Habit Months</title>
-<meta name="claude:search" content="A private habit tracker. Each month you add named habit calendars (reading, running and so on), tap a day to tick it, and add a short note to any day, marked by a dot. Shows streaks and monthly totals, copies habits into next month, and backs up data as text. Similar to a habit-tracking wall calendar.">
+<meta name="description" content="A private habit tracker. Tick a day, grow a chain, month by month. Track streaks, goals, day notes, year overviews, shareable snapshots, and optional Google backup.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#D63A18">
 <link rel="manifest" href="manifest.webmanifest">
@@ -10,401 +12,3158 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f4;--bk:#9aa7b1;--card:#fff;--ink:#14202b;--mute:#66737f;--line:#dde3e8;--empty:#f1f4f6;--acc:#D63A18;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1418;--card:#172026;--ink:#e8eef2;--mute:#92a0ab;--line:#26323a;--empty:#1e2a31;--acc:#D63A18;--bk:#5b6a75;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1418;--card:#172026;--ink:#e8eef2;--mute:#92a0ab;--line:#26323a;--empty:#1e2a31;--acc:#D63A18;--bk:#5b6a75;color-scheme:dark}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
-.bar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-h1{font-size:clamp(22px,6.6vw,30px);font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.05;flex:0 0 auto}
-h1 small{display:block;font:inherit;letter-spacing:inherit}
-.hl{height:82px;max-width:42%;display:flex;flex-direction:column;justify-content:center;flex:0 0 auto}
-#who{font-size:12px;line-height:1.2;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.head{display:flex;gap:12px;align-items:center;margin-bottom:6px}
-.hb{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
-.hr{display:flex;gap:6px}
-.hr button{height:38px;padding:0 8px;font-size:14px;white-space:nowrap}
-.hr .ic{flex:0 0 38px;width:auto;font-size:20px;padding:0}
-.hr .txt{flex:1}
-#hp{flex:0 0 38px!important}
-select{font:inherit;color:var(--ink);background:var(--empty);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
-button{font:inherit;color:inherit;cursor:pointer}
-.ic{border:1px solid var(--line);background:var(--card);border-radius:12px;width:44px;height:44px;font-size:20px}
-.txt{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 13px;font-weight:600}
-.pri{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:600}
-:root[data-theme="dark"] .pri,:root:not([data-theme="light"]) .pri{color:#06201d}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .pri{color:#fff}}
-.sub{display:flex;gap:8px;margin:10px 0 16px;flex-wrap:wrap;align-items:center}
-.sub .mute{flex:1;color:var(--mute);font-size:14px;min-width:120px}
-.card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:14px;border-left:6px solid var(--c,var(--acc))}
-.ch{display:flex;align-items:center;gap:8px}
-.ch h2{font-size:20px;margin:0;flex:1;font-weight:800;overflow-wrap:anywhere}
-.stats{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mute);font-size:13px;margin:4px 0 10px}
-.stats b{color:var(--ink);font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 0}
-.cell{position:relative;height:46px}
-.lnk{position:absolute;top:50%;left:-50%;width:100%;height:7px;margin-top:-3.5px;border-radius:4px;z-index:0}
-.lnk.half{left:0;width:50%}
-.lnk.r.half{left:50%;width:50%}
-.lnk.linked{background:var(--c)}
-.lnk.broken{background:linear-gradient(90deg,var(--bk) 0 24%,transparent 24% 76%,var(--bk) 76% 100%);height:4px;margin-top:-2px}
-.lnk.future{background:var(--line);height:3px;margin-top:-1.5px;opacity:.6}
-.wd{text-align:center;font-size:12px;color:var(--mute);padding-bottom:2px}
-.day{position:absolute;inset:4px 4px;z-index:1;border:2px solid var(--bk);border-radius:999px;background:var(--card);font:inherit;font-size:14px;color:var(--mute);padding:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-.day.on{background:var(--c);border-color:var(--c);color:#fff;font-weight:800}
-.day.today{outline:2px solid var(--ink);outline-offset:2px}
-.dot{position:absolute;top:-8px;right:-4px;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
-.dot i{width:7px;height:7px;border-radius:50%;background:var(--ink)}
-.day.on .dot i{background:#fff}
-.menu{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-.menu input{flex:1;min-width:130px}
-input,textarea{font:inherit;color:var(--ink);background:var(--empty);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
-.del{color:#c2410c;border:1px solid var(--line);background:transparent;border-radius:12px;padding:9px 13px;font-weight:600}
-.add{background:transparent;border:2px dashed var(--line);border-radius:20px;padding:14px}
-.add h3{margin:0 0 10px;font-size:17px}
-.row{display:flex;gap:8px;margin-top:10px;align-items:center}
-.sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;background:var(--c);padding:0}
-.sw.sel{border-color:var(--ink)}
-.empty{text-align:center;color:var(--mute);padding:26px 10px}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
-.ov.full{align-items:flex-start;overflow:auto;background:var(--bg);padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px))}
-.ov.full .sheet{margin:auto;background:transparent;border-radius:0;max-width:420px;max-height:none;overflow:visible;padding:0}
-.sheet{max-height:92vh;overflow:auto;background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
-.sheet h3{margin:0 0 2px;font-size:20px}
-.sheet p{margin:0 0 12px;color:var(--mute);font-size:14px}
-textarea{min-height:110px;resize:vertical}
-.chk{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-weight:600}
-.chk input{width:22px;height:22px;accent-color:var(--acc)}
-#gl{flex:0 0 120px;min-width:0}
-.pg{height:8px;border-radius:5px;background:var(--empty);margin:0 0 10px;overflow:hidden}
-.pg i{display:block;height:100%;background:var(--c);border-radius:5px}
-.sn{border-left:5px solid var(--c);padding-left:10px;margin-bottom:16px}
-.snh{display:flex;justify-content:space-between;gap:8px;font-size:16px}
-.snh span{color:var(--mute);font-size:14px}
-.sn .pg{margin:6px 0}
-.strip{display:flex;gap:2px;margin-bottom:4px}
-.strip span{flex:1;height:10px;border-radius:3px;background:var(--line)}
-.strip span.f{background:var(--c)}
-.snf{font-size:13px;color:var(--mute)}
-.yg,.yl{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
-.ym{position:relative;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px}
-.ym::before{content:"";position:absolute;inset:0;border-radius:8px;background:var(--c);opacity:var(--o)}
-.ym b{position:relative;font-weight:800}
-.yl{margin-top:4px;text-align:center;font-size:11px;color:var(--mute)}
-.mute{color:var(--mute);font-size:14px}
-.tips{padding-left:18px;margin:0 0 14px;font-size:15px}
-.tips li{margin-bottom:7px}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90%;text-align:center}
-#toast.show{opacity:1}
-#warn{background:#fde68a;color:#422006;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
-.hint{color:var(--mute);font-size:13px;margin:0 0 14px}
-/* redesign */
-:root{--bg:#f1f4f7;--card:#fff;--ink:#111114;--mute:#525866;--line:#cbd5e1;--empty:#f8fafc;--bk:#94a3b8;--grad:linear-gradient(135deg,#7D1420,#D63A18 50%,#FFB52C)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151c;--card:#1a2029;--ink:#f8fafc;--mute:#94a3b8;--line:#334155;--empty:#212834;--bk:#64748b}}
-:root[data-theme="dark"]{--bg:#11151c;--card:#1a2029;--ink:#f8fafc;--mute:#94a3b8;--line:#334155;--empty:#212834;--bk:#64748b}
-:root .pri:not(#_){color:#fff;background:#b12200;border-radius:999px;min-height:44px}
-.head{display:block;background:var(--grad);color:#fff;border-radius:24px;padding:16px;margin-bottom:14px}
-.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.logo{flex:1;display:flex;align-items:center;gap:8px;font-weight:800}
-.head h1{flex:1;font-size:clamp(24px,7.4vw,32px)}.head h1 small{display:inline;margin-left:.25em}
-.head .txt,.pill{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;min-height:36px;padding:6px 13px;font-size:14px;font-weight:600}
-.pills{display:flex;flex-wrap:wrap;gap:8px}.pill{display:flex;gap:6px;align-items:center}
-.pill #who{margin:0;color:inherit;font-size:14px;max-width:110px}#who:not(:empty)::after{content:" ·"}
-#count{color:inherit;margin:0!important}
-.head .hint{color:#fff;background:rgba(0,0,0,.4);border-radius:14px;padding:10px 12px;margin:14px 0 0}
-.card{border:1px solid var(--line);border-left:6px solid var(--c);box-shadow:0 2px 8px rgba(0,0,0,.04)}
-.ic{border-radius:999px}.lnk.linked{height:8px;margin-top:-4px}.day{border-width:1px}
-#fab{width:100%;min-height:52px}#fab[hidden]{display:none}
-.add{display:none}
-.add.open{display:block;position:fixed;left:0;right:0;bottom:0;max-width:520px;max-height:90vh;overflow:auto;margin:0 auto;z-index:16;background:var(--card);border:0;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
-.add .row{flex-wrap:wrap}.add .row .pri,.add .row .txt{flex:1;border-radius:999px;min-height:44px}
-#bd.open{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:15}
-.ov.full{background:var(--grad)}
-.ov.full .sheet{background:var(--card);color:var(--ink);border-radius:24px;padding:22px 18px}
-</style></head>
-<body><main>
-<header class="head"><div class="top"><span class="logo"><img src="favicon.svg" alt="" width="22" height="22">Habit Months</span><button class="txt" id="bk">Backup</button><button class="txt" id="hp" aria-label="Help">?</button></div>
-<div class="top"><h1 id="title"></h1><button class="txt" id="prev" aria-label="Previous month">‹</button><button class="txt" id="next" aria-label="Next month">›</button></div>
-<div class="pills"><span class="pill"><span id="who"></span><span id="count"></span></span><button class="txt" id="yr">Year</button><button class="txt" id="snap">Snapshot</button></div>
-<p class="hint" id="hint">Tap today to add a link to your chain. Yesterday stays open until noon. Press and hold a day, or tap its dot, to add a note.</p></header>
-<div id="warn" hidden>Saving isn’t available in this browser, so your ticks will be lost when you close the page.</div>
-<div id="list"></div>
-<button class="pri" id="fab">+ Add habit</button><div id="bd"></div>
-<section class="add" id="addsec"><h3 id="addh">Add new habit</h3>
-<input id="nm" maxlength="40" placeholder="e.g. My reading habit" aria-label="Habit name">
-<div class="row" id="sws"></div>
-<input id="ng" type="number" inputmode="numeric" min="1" max="31" placeholder="Monthly goal in days (optional)" aria-label="Monthly goal" style="margin-top:10px">
-<div class="row"><button class="txt" id="addx">Cancel</button><button class="pri" id="addbtn">Add habit</button></div></section>
-</main><div id="toast"></div><div id="sheet"></div>
+:root {
+  --bg: #F1F4F7;
+  --card: #FFFFFF;
+  --card-low: #F8FAFC;
+  --card-high: #E2E8F0;
+  --ink: #111114;
+  --mute: #525866;
+  --outline: #94A3B8;
+  --line: #CBD5E1;
+  --empty: #F8FAFC;
+  --primary: #D63A18;
+  --primary-deep: #B12200;
+  --primary-ink: #FFFFFF;
+  --primary-soft: rgba(214, 58, 24, 0.11);
+  --teal: #0F766E;
+  --teal-soft: rgba(15, 118, 110, 0.12);
+  --amber: #FFB52C;
+  --amber-soft: rgba(255, 181, 44, 0.22);
+  --amber-ink: #9A5B00;
+  --deep-red: #7D1420;
+  --grad: linear-gradient(to bottom right, #7D1420 0%, #D63A18 40%, #FFB52C 100%);
+  --shadow-card: 0 2px 10px rgba(17, 17, 20, 0.04);
+  --shadow-btn: 0 6px 18px rgba(214, 58, 24, 0.26);
+  --shadow-sheet: 0 -8px 32px rgba(17, 17, 20, 0.16);
+  --scrim: rgba(17, 17, 20, 0.52);
+  --dot-empty: #94A3B8;
+  --link-broken: #CBD5E1;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151C;
+    --card: #1A2029;
+    --card-low: #212834;
+    --card-high: #2A3240;
+    --ink: #F8FAFC;
+    --mute: #94A3B8;
+    --outline: #64748B;
+    --line: #334155;
+    --empty: #212834;
+    --primary: #D63A18;
+    --primary-deep: #B12200;
+    --primary-ink: #FFFFFF;
+    --primary-soft: rgba(214, 58, 24, 0.20);
+    --teal: #2DD4BF;
+    --teal-soft: rgba(45, 212, 191, 0.14);
+    --amber-soft: rgba(255, 181, 44, 0.18);
+    --amber-ink: #FFB52C;
+    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.28);
+    --shadow-btn: 0 6px 20px rgba(214, 58, 24, 0.34);
+    --shadow-sheet: 0 -10px 36px rgba(0, 0, 0, 0.45);
+    --scrim: rgba(6, 9, 14, 0.72);
+    --dot-empty: #64748B;
+    --link-broken: #334155;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151C;
+  --card: #1A2029;
+  --card-low: #212834;
+  --card-high: #2A3240;
+  --ink: #F8FAFC;
+  --mute: #94A3B8;
+  --outline: #64748B;
+  --line: #334155;
+  --empty: #212834;
+  --primary: #D63A18;
+  --primary-deep: #B12200;
+  --primary-ink: #FFFFFF;
+  --primary-soft: rgba(214, 58, 24, 0.20);
+  --teal: #2DD4BF;
+  --teal-soft: rgba(45, 212, 191, 0.14);
+  --amber-soft: rgba(255, 181, 44, 0.18);
+  --amber-ink: #FFB52C;
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.28);
+  --shadow-btn: 0 6px 20px rgba(214, 58, 24, 0.34);
+  --shadow-sheet: 0 -10px 36px rgba(0, 0, 0, 0.45);
+  --scrim: rgba(6, 9, 14, 0.72);
+  --dot-empty: #64748B;
+  --link-broken: #334155;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.4 "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+button:disabled { opacity: 0.48; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.ico {
+  width: 18px; height: 18px; flex: 0 0 auto;
+  display: inline-block; vertical-align: middle;
+}
+.ico-sm { width: 15px; height: 15px; }
+.ico-lg { width: 22px; height: 22px; }
+
+main {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 14px 14px 36px;
+}
+
+/* ---------- Hero Gradient Header ---------- */
+.head {
+  background: var(--grad);
+  color: #FFFFFF;
+  border-radius: 24px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(125, 20, 32, 0.16);
+}
+.head-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.logo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+.logo svg { width: 24px; height: 24px; flex: 0 0 auto; display: block; }
+.head-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.head h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(24px, 7.2vw, 31px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  color: #FFFFFF;
+}
+.nav-pair { display: flex; gap: 6px; flex: 0 0 auto; }
+.glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(17, 17, 20, 0.34);
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: background 0.15s ease, transform 0.1s ease;
+  white-space: nowrap;
+}
+.glass-btn:hover { background: rgba(17, 17, 20, 0.48); }
+.glass-btn:active { transform: scale(0.97); }
+.glass-btn.round { width: 36px; height: 36px; padding: 0; }
+.head-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.head-pills .glass-btn {
+  min-height: 34px;
+  padding: 0 13px;
+  font-size: 13px;
+}
+#who-pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.head-hint {
+  margin: 14px 0 0;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: rgba(17, 17, 20, 0.34);
+  color: rgba(255, 255, 255, 0.96);
+  font-size: 13px;
+  line-height: 1.42;
+  font-weight: 400;
+}
+
+/* ---------- Habit Cards (Month View) ---------- */
+.card {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 16px 14px 16px 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 5px;
+  background: var(--c, var(--primary));
+}
+.ch {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ch-meta { flex: 1; min-width: 0; }
+.ch h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.stats {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--mute);
+  line-height: 1.35;
+}
+.stats b { color: var(--ink); font-weight: 700; }
+.more-btn {
+  width: 38px; height: 38px; flex: 0 0 auto;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+.more-btn:hover { background: var(--card-low); }
+.more-btn:active { transform: scale(0.95); }
+
+.pg {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--card-high);
+  margin: 12px 0 0;
+  overflow: hidden;
+}
+.pg i {
+  display: block;
+  height: 100%;
+  background: var(--c, var(--primary));
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px 0;
+  margin-top: 12px;
+}
+.wd {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mute);
+  padding-bottom: 4px;
+  letter-spacing: 0.02em;
+}
+.cell {
+  position: relative;
+  height: 44px;
+}
+.lnk {
+  position: absolute;
+  top: 50%;
+  left: -50%;
+  width: 100%;
+  height: 7px;
+  margin-top: -3.5px;
+  z-index: 0;
+  pointer-events: none;
+}
+.lnk.half { left: 0; width: 50%; }
+.lnk.r.half { left: 50%; width: 50%; }
+.lnk.linked { background: var(--c, var(--primary)); }
+.lnk.broken {
+  background: var(--link-broken);
+  height: 2px;
+  margin-top: -1px;
+  opacity: 0.55;
+}
+.lnk.future {
+  background: var(--line);
+  height: 1.5px;
+  margin-top: -0.75px;
+  opacity: 0.35;
+}
+.day {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 36px; height: 36px;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  border-radius: 999px;
+  border: 1.25px solid var(--line);
+  background: var(--card);
+  color: var(--mute);
+  font-size: 13.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.day:active { transform: translate(-50%, -50%) scale(0.92); }
+.day.future {
+  border-style: dashed;
+  border-color: var(--line);
+  opacity: 0.62;
+}
+.day.on {
+  background: var(--c, var(--primary));
+  border-color: var(--c, var(--primary));
+  color: var(--ci, #FFFFFF);
+  font-weight: 800;
+  opacity: 1;
+}
+.day.today {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+  opacity: 1;
+}
+.day.today:not(.on) {
+  color: var(--ink);
+  font-weight: 700;
+  border-color: var(--outline);
+}
+.dot {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.dot i {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 999px;
+  background: var(--c, var(--primary));
+  box-shadow: 0 0 0 1.5px var(--card);
+}
+.day.on .dot i {
+  background: var(--ci, #FFFFFF);
+  box-shadow: 0 0 0 1.5px var(--c, var(--primary));
+}
+
+/* ---------- Year View ---------- */
+.yr-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.yr-pct {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  padding-top: 2px;
+}
+.yg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.ym-tile {
+  text-align: left;
+  background: var(--card-low);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: border-color 0.15s ease, transform 0.1s ease, background 0.15s ease;
+}
+.ym-tile:hover { border-color: var(--outline); background: var(--card); }
+.ym-tile:active { transform: scale(0.97); }
+.ym-tile.current {
+  border: 2px solid var(--c, var(--primary));
+  background: var(--card);
+  padding: 8px 9px 9px;
+}
+.ym-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1;
+}
+.ym-name { font-weight: 700; color: var(--ink); }
+.ym-val { color: var(--mute); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ym-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--card-high);
+  overflow: hidden;
+}
+.ym-bar i {
+  display: block;
+  height: 100%;
+  background: var(--c, var(--primary));
+  border-radius: 999px;
+}
+
+/* ---------- Empty State Card ---------- */
+.empty-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 34px 22px 28px;
+  margin: 18px 0 14px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+.empty-ico {
+  width: 56px; height: 56px;
+  border-radius: 999px;
+  margin: 0 auto 16px;
+  background: var(--card-low);
+  border: 1px solid var(--line);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.empty-ico.neutral { color: var(--mute); background: var(--card-high); border: 0; }
+.empty-card h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.empty-card p {
+  margin: 0 auto 22px;
+  max-width: 300px;
+  color: var(--mute);
+  font-size: 14.5px;
+  line-height: 1.48;
+}
+.empty-actions { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- Buttons ---------- */
+.btn-pri, .btn-sec, .btn-del, .btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+  text-decoration: none;
+}
+.btn-pri {
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: var(--shadow-btn);
+}
+.btn-pri:hover { background: var(--primary-deep); }
+.btn-pri:active { transform: scale(0.98); }
+.btn-pri.deep { background: var(--primary-deep); }
+.btn-pri.deep:hover { background: #8F1B00; }
+.btn-dark {
+  background: #111114;
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(17, 17, 20, 0.25);
+}
+.btn-dark:hover { background: #232329; }
+.btn-sec {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.btn-sec:hover { background: var(--card-low); }
+.btn-sec:active { transform: scale(0.98); }
+.btn-del {
+  background: var(--card);
+  color: var(--primary);
+  border: 1.5px solid var(--primary);
+}
+.btn-del:hover { background: var(--primary-soft); }
+.btn-del.armed {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: var(--primary);
+}
+.btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 999px; }
+
+#fab {
+  width: 100%;
+  min-height: 54px;
+  font-size: 16px;
+  margin-top: 4px;
+}
+
+/* ---------- Bottom Sheets & Modals ---------- */
+.ov {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--scrim);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fadeIn 0.16s ease-out;
+}
+.ov.center { align-items: center; padding: 20px; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(24px); opacity: 0.85; } to { transform: translateY(0); opacity: 1; } }
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 26px 26px 0 0;
+  padding: 10px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: var(--shadow-sheet);
+  animation: slideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ov.center .sheet {
+  border-radius: 26px;
+  padding: 24px 20px 20px;
+  max-width: 400px;
+}
+.grab {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  margin: 0 auto 14px;
+}
+.sh-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.sh-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--mute);
+  font-weight: 500;
+  margin-bottom: 3px;
+}
+.hdot {
+  width: 10px; height: 10px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+  display: inline-block;
+}
+.sheet h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  color: var(--ink);
+}
+.sh-sub {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--mute);
+  line-height: 1.42;
+}
+.sh-close {
+  width: 36px; height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.sh-close:hover { background: var(--card-low); }
+
+.fld-lbl {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+.inp, .ta, .sel {
+  width: 100%;
+  background: var(--card-low);
+  border: 1.25px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: var(--ink);
+  font-size: 15px;
+  transition: border-color 0.15s ease;
+}
+.inp:focus, .ta:focus, .sel:focus { border-color: var(--primary); outline: none; }
+.inp.err, .ta.err { border-color: var(--primary); background: var(--primary-soft); }
+.ta { min-height: 104px; resize: vertical; line-height: 1.45; }
+.ta.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; min-height: 82px; }
+.inp.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; padding: 10px 12px; }
+.sel {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23525866' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  font-weight: 600;
+}
+
+.sw-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.sw {
+  width: 34px; height: 34px;
+  border-radius: 999px;
+  background: var(--c);
+  border: 2.5px solid transparent;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transition: transform 0.12s ease;
+  flex: 0 0 auto;
+}
+.sw:active { transform: scale(0.92); }
+.sw.sel {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.goal-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--line);
+  background: var(--card-low);
+  border-radius: 16px;
+  padding: 12px 13px;
+  margin-bottom: 16px;
+}
+.goal-left { min-width: 0; }
+.goal-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.goal-title-row b { font-size: 14.5px; }
+.goal-sub { font-size: 12.5px; color: var(--mute); margin-top: 2px; }
+.toggle-pill {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--mute);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+.toggle-pill[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--card);
+  border-color: var(--ink);
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.stepper.dim { opacity: 0.45; }
+.step-btn {
+  width: 34px; height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.step-val {
+  width: 52px;
+  height: 36px;
+  text-align: center;
+  border-radius: 10px;
+  border: 1.25px solid var(--line);
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 0 4px;
+  -moz-appearance: textfield;
+}
+.step-val::-webkit-outer-spin-button,
+.step-val::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.sh-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.sh-actions > * { flex: 1; }
+.sh-stack { display: flex; flex-direction: column; gap: 9px; }
+
+/* ---------- Habit Options Sheet Rows ---------- */
+.opt-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+.opt-row:hover { background: var(--card-low); }
+.opt-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.opt-right { color: var(--mute); font-size: 13.5px; font-weight: 600; flex: 0 0 auto; }
+.opt-split { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.opt-split .opt-row { justify-content: center; }
+.opt-panel {
+  background: var(--card-low);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.opt-panel-row { display: flex; gap: 8px; align-items: center; }
+.opt-panel-row .inp { flex: 1; }
+.status-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.status-box.ok { background: var(--teal-soft); color: var(--teal); border: 1px solid rgba(15, 118, 110, 0.25); }
+.status-box.err { background: var(--primary-soft); color: var(--ink); border: 1px solid var(--primary); }
+.status-box.err b { display: block; margin-bottom: 2px; }
+.status-box.err .ico { color: var(--primary); margin-top: 2px; }
+.status-box.info { background: var(--card-low); color: var(--mute); border: 1px solid var(--line); }
+.inline-err {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 8px;
+  line-height: 1.38;
+}
+
+/* ---------- Day Note Sheet ---------- */
+.note-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: var(--card-low);
+  margin-bottom: 14px;
+  text-align: left;
+}
+.note-toggle.locked { cursor: default; }
+.note-toggle-left { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14.5px; }
+.note-toggle-right { font-size: 13px; color: var(--mute); font-weight: 600; }
+.chk-circle {
+  width: 24px; height: 24px;
+  border-radius: 999px;
+  border: 2px solid var(--outline);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: #FFFFFF;
+}
+.chk-circle.on {
+  background: var(--c, var(--primary));
+  border-color: var(--c, var(--primary));
+  color: var(--ci, #FFFFFF);
+}
+.note-readonly {
+  background: var(--card-low);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  min-height: 84px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.48;
+}
+.note-readonly.empty { color: var(--mute); font-style: italic; }
+
+/* ---------- Backup Sheet Cards ---------- */
+.bk-card {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  background: var(--card);
+  margin-top: 12px;
+}
+.bk-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.bk-card-head b { font-size: 15px; }
+.bk-card-head span { font-size: 13px; color: var(--mute); }
+.bk-step-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.bk-acct {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 13px;
+  background: var(--card-low);
+  margin-bottom: 12px;
+}
+.bk-acct-ico {
+  width: 40px; height: 40px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.bk-acct-info { flex: 1; min-width: 0; }
+.bk-acct-info b { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-acct-info span { font-size: 12.5px; font-weight: 600; color: var(--teal); }
+.badge-pill {
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--teal-soft);
+  color: var(--teal);
+  white-space: nowrap;
+}
+.bk-details summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mute);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+.bk-details summary::-webkit-details-marker { display: none; }
+
+/* ---------- Help Guide Cards ---------- */
+.help-item {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 13px;
+  background: var(--card-low);
+  margin-bottom: 10px;
+}
+.help-badge {
+  width: 38px; height: 38px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.help-badge.red { background: var(--primary-soft); color: var(--primary); }
+.help-badge.teal { background: var(--teal-soft); color: var(--teal); }
+.help-badge.amber { background: var(--amber-soft); color: var(--amber-ink); }
+.help-item b { display: block; font-size: 14.5px; margin-bottom: 2px; }
+.help-item p { margin: 0; font-size: 13.5px; color: var(--mute); line-height: 1.44; }
+
+/* ---------- Selection Lists (Copy Prev & Snapshot Pickers) ---------- */
+.list-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0 8px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.list-links { display: flex; gap: 12px; }
+.link-btn { font-size: 13px; font-weight: 700; color: var(--primary); }
+.link-btn.mute { color: var(--mute); }
+.pick-list { display: flex; flex-direction: column; gap: 8px; max-height: 44vh; overflow-y: auto; padding-right: 2px; }
+.pick-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 13px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.pick-row.disabled { opacity: 0.6; cursor: default; background: var(--card-low); }
+.pick-row input { position: absolute; opacity: 0; pointer-events: none; }
+.pick-info { flex: 1; min-width: 0; }
+.pick-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 700; font-size: 14.5px; }
+.pick-sub { font-size: 12.5px; color: var(--mute); margin-top: 2px; }
+.tag-added {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mute);
+  background: var(--card-high);
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+.cbox {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  border: 2px solid var(--outline);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: #FFFFFF;
+}
+.pick-row input:checked ~ .cbox {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.pick-row.disabled .cbox {
+  border-radius: 999px;
+  background: transparent;
+  border-color: var(--outline);
+  color: var(--outline);
+}
+.mgrid-pick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 6px;
+}
+.mp-btn {
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card-low);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.mp-btn.sel {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+}
+
+/* ---------- Empty Copy State Card Inside Sheet ---------- */
+.inner-empty {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px 18px;
+  text-align: center;
+  background: var(--card-low);
+}
+.inner-empty h4 { margin: 0 0 6px; font-size: 18px; font-weight: 800; }
+.inner-empty p { margin: 0 auto; max-width: 270px; font-size: 13.5px; color: var(--mute); line-height: 1.45; }
+
+/* ---------- Storage Warning Modal ---------- */
+.warn-ico {
+  width: 48px; height: 48px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.warn-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+.warn-head p { margin: 6px 0 0; font-size: 14px; color: var(--mute); line-height: 1.46; }
+.warn-tip {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 13px;
+  background: var(--card-low);
+  margin-bottom: 16px;
+  font-size: 13.5px;
+  line-height: 1.42;
+}
+.warn-tip b { display: block; margin-bottom: 2px; }
+.warn-tip span { color: var(--mute); }
+
+/* ---------- Snapshot Full-Screen View ---------- */
+.snap-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: var(--bg);
+  overflow-y: auto;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.snap-inner { max-width: 520px; margin: 0 auto; }
+.snap-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.snap-bar h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.back-btn {
+  width: 40px; height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.seg button {
+  padding: 8px 13px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.seg button.on {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+.snap-desc { margin: 0 0 12px; font-size: 13.5px; color: var(--mute); }
+.snap-filters {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.snap-filters.between { justify-content: space-between; }
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.filter-pill.grow { flex: 1; justify-content: space-between; min-width: 170px; }
+.filter-pill .ico-chk { color: var(--primary); }
+.snap-preview-wrap {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  background: var(--card);
+}
+.snap-preview-wrap img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.snap-empty-cta {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: 16%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.snap-empty-cta button { pointer-events: auto; }
+.snap-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* ---------- 4-Step Onboarding Gradient Overlay ---------- */
+.onb {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: var(--grad);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 20px calc(28px + env(safe-area-inset-bottom, 0px));
+}
+.onb-inner {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.onb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.step-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(17, 17, 20, 0.34);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.step-dots { display: flex; align-items: center; gap: 6px; }
+.step-dots i {
+  display: block;
+  width: 7px; height: 7px;
+  border-radius: 999px;
+  background: rgba(17, 17, 20, 0.32);
+}
+.step-dots i.on { width: 22px; background: #FFFFFF; }
+.onb-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 28px 0;
+}
+.onb-mark { width: 64px; height: 64px; margin-bottom: 18px; display: block; }
+.onb-mark.lg { width: 78px; height: 78px; margin-bottom: 14px; }
+.onb-brand {
+  margin: 0;
+  color: #FFFFFF;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-align: center;
+}
+.onb-tag {
+  margin: 6px 0 28px;
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+.onb-frosted {
+  width: 100%;
+  background: rgba(17, 17, 20, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 22px;
+  padding: 22px 20px;
+  color: #FFFFFF;
+}
+.onb-frosted h2 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+.onb-frosted p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.94);
+}
+.onb-card {
+  width: 100%;
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 24px;
+  padding: 24px 20px 22px;
+  box-shadow: 0 14px 36px rgba(17, 17, 20, 0.22);
+}
+.onb-card h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+.onb-card > p {
+  margin: 0 0 18px;
+  font-size: 14.5px;
+  color: var(--mute);
+  line-height: 1.48;
+}
+.onb-card.center { text-align: center; }
+.onb-card .btn-pri, .onb-foot .btn-dark { width: 100%; min-height: 52px; font-size: 16px; }
+.onb-goal-grid {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.onb-goal-right { display: flex; align-items: center; gap: 7px; }
+.onb-goal-right .step-val { width: 62px; height: 42px; }
+.onb-sw-row { display: flex; gap: 10px; align-items: center; }
+.onb-foot { margin-top: auto; padding-top: 8px; }
+
+/* ---------- Toast ---------- */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(8px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 11px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 60;
+  max-width: 90vw;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 370px) {
+  .yg-grid { grid-template-columns: repeat(2, 1fr); }
+  .goal-box { flex-direction: column; align-items: stretch; }
+  .stepper { justify-content: flex-end; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="head">
+    <div class="head-top">
+      <span class="logo">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><path fill="#FFFFFF" fill-rule="evenodd" d="M94.05 0.16L91.96 0.43L89.89 0.84L86.86 1.71L83.92 2.87L82.03 3.80L80.20 4.86L78.45 6.03L76.78 7.31L74.43 9.43L72.99 10.97L71.66 12.60L69.86 15.20L68.32 17.96L67.06 20.86L66.10 23.87L65.62 25.93L65.28 28.00L65.02 31.15L65.02 38.85L65.28 42.00L65.84 45.11L66.71 48.14L67.87 51.08L69.32 53.90L70.43 55.69L71.66 57.40L73.70 59.81L75.19 61.30L76.78 62.69L79.31 64.57L82.03 66.20L84.88 67.55L87.86 68.61L90.93 69.38L94.05 69.84L97.21 70.00L103.85 69.98L107.00 69.72L110.11 69.16L113.14 68.29L116.08 67.13L118.90 65.68L120.69 64.57L122.40 63.34L124.81 61.30L126.30 59.81L127.69 58.22L129.57 55.69L131.20 52.97L132.55 50.12L133.61 47.14L134.38 44.07L134.84 40.95L135.00 37.79L134.98 31.15L134.72 28.00L134.16 24.89L133.29 21.86L132.13 18.92L130.68 16.10L128.97 13.45L127.01 10.97L124.81 8.70L122.40 6.66L119.80 4.86L117.04 3.32L115.12 2.45L112.14 1.39L109.07 0.62L105.95 0.16L103.85 0.02L97.21 0.00ZM104.44 19.69L106.06 20.01L107.62 20.54L108.74 21.07L110.15 21.95L111.42 22.99L112.55 24.20L113.51 25.54L114.29 27.00L114.75 28.15L115.09 29.34L115.31 30.56L115.42 32.21L115.42 37.79L115.36 39.03L115.09 40.66L114.75 41.85L114.46 42.62L113.73 44.10L113.05 45.15L112.01 46.42L111.12 47.28L110.15 48.05L109.10 48.73L107.62 49.46L106.46 49.87L104.85 50.25L103.62 50.39L96.80 50.41L95.56 50.31L94.34 50.09L93.54 49.87L92.38 49.46L91.26 48.93L89.85 48.05L88.88 47.28L87.99 46.42L86.95 45.15L86.27 44.10L85.54 42.62L85.13 41.46L84.83 40.25L84.61 38.62L84.59 31.80L84.69 30.56L84.83 29.75L85.13 28.54L85.54 27.38L86.07 26.26L86.71 25.19L87.45 24.20L88.28 23.28L89.20 22.45L90.19 21.71L91.26 21.07L92.38 20.54L93.54 20.13L94.34 19.91L95.15 19.75L96.38 19.61L102.79 19.58ZM59.50 61.32L62.25 58.64L61.24 56.86L60.07 54.46L59.06 52.00L58.29 49.74L57.60 47.17L57.07 44.56L56.71 41.92L56.57 40.09L54.05 42.00L51.80 43.85L49.62 45.80L47.52 47.83L45.51 49.93L43.58 52.12L41.73 54.38L40.09 56.57L41.92 56.71L44.56 57.07L47.17 57.60L49.74 58.29L52.00 59.06L54.46 60.07L56.86 61.24L58.64 62.25ZM137.75 58.64L140.60 61.43L142.30 63.30L144.13 65.53L145.85 67.84L147.44 70.25L148.73 72.41L150.09 74.96L151.31 77.57L152.27 79.90L153.12 82.28L153.77 84.34L154.42 86.78L155.03 89.60L155.49 92.45L155.77 94.95L155.99 98.51L156.14 99.68L156.36 100.54L156.66 101.37L157.04 102.17L157.50 102.92L158.03 103.63L158.62 104.28L159.28 104.87L159.99 105.40L160.75 105.85L161.55 106.22L162.38 106.52L163.24 106.73L164.11 106.86L164.99 106.90L165.87 106.85L166.75 106.72L167.60 106.51L168.43 106.21L169.23 105.83L169.99 105.37L170.92 104.65L171.94 103.59L172.62 102.63L173.17 101.59L173.59 100.49L173.85 99.34L173.96 98.17L173.93 96.69L173.74 93.78L173.39 90.52L172.96 87.64L172.33 84.36L171.55 81.12L170.64 77.97L169.72 75.20L168.56 72.14L167.60 69.90L166.41 67.36L165.30 65.19L163.94 62.75L162.68 60.66L161.14 58.31L158.30 54.42L156.53 52.25L154.93 50.41L153.30 48.67L151.32 46.69L149.54 45.03L147.42 43.19L145.52 41.66L143.43 40.09L143.29 41.92L142.93 44.56L142.40 47.17L141.71 49.74L140.84 52.26L139.93 54.46L138.76 56.86ZM19.95 132.56L20.56 132.68L21.11 132.64L21.63 132.49L22.16 132.17L22.60 131.72L22.88 131.25L23.05 130.65L23.08 130.11L22.95 129.50L21.39 125.05L20.35 121.48L19.35 117.38L18.58 113.29L17.94 108.52L17.59 103.78L17.56 101.13L17.69 99.74L17.89 98.61L18.49 96.40L19.37 94.29L20.53 92.31L21.93 90.50L23.56 88.89L25.38 87.51L27.37 86.37L29.50 85.50L30.87 85.10L32.01 84.86L33.42 84.68L34.84 84.60L36.26 84.64L37.42 84.76L38.81 85.01L40.19 85.38L41.29 85.76L42.61 86.33L43.87 86.99L45.07 87.76L46.00 88.46L47.07 89.40L48.06 90.41L48.97 91.51L49.94 92.93L50.77 94.45L51.45 96.03L52.03 97.93L52.43 100.19L52.69 104.29L53.11 107.61L53.77 110.92L54.66 114.17L55.66 117.04L56.85 119.86L58.52 123.14L59.06 123.80L59.81 124.23L60.65 124.36L61.49 124.20L62.22 123.74L63.37 122.37L64.59 120.65L65.70 118.86L66.66 117.07L67.92 114.17L68.89 111.17L69.56 108.08L69.93 104.94L70.00 102.77L70.00 97.19L69.93 95.06L69.56 91.92L69.15 89.86L68.62 87.90L67.56 84.92L66.21 82.06L64.55 79.28L62.66 76.75L60.54 74.41L58.19 72.29L55.65 70.41L53.86 69.30L52.07 68.34L49.17 67.08L46.17 66.11L43.08 65.44L39.94 65.07L37.77 65.00L32.19 65.00L30.06 65.07L28.04 65.27L25.96 65.61L22.90 66.38L19.92 67.44L17.06 68.79L14.35 70.41L11.75 72.34L9.41 74.46L7.97 76.00L6.68 77.57L4.88 80.17L3.34 82.93L2.05 85.90L1.09 88.91L0.42 92.00L0.07 95.14L0.00 97.19L0.00 102.77L0.15 105.91L0.63 109.11L1.09 111.09L1.70 113.11L2.89 116.12L4.34 118.93L5.41 120.65L6.63 122.37L8.73 124.84L11.00 127.03L12.63 128.37L14.28 129.55L17.06 131.21L18.88 132.11ZM141.36 76.66L140.75 76.06L140.34 75.83L139.89 75.69L139.42 75.64L138.96 75.67L138.51 75.80L138.09 76.02L137.61 76.42L136.63 77.63L135.41 79.35L134.34 81.07L133.34 82.93L132.47 84.85L131.38 87.90L130.83 89.93L130.42 92.00L130.16 94.01L130.02 96.12L130.00 102.81L130.15 105.91L130.63 109.11L131.40 112.18L132.08 114.17L132.89 116.12L133.79 117.94L134.84 119.77L136.68 122.43L138.02 124.06L139.46 125.59L141.00 127.03L142.57 128.32L145.23 130.16L147.06 131.21L148.88 132.11L151.89 133.30L154.93 134.17L157.00 134.58L159.01 134.84L161.19 134.98L167.77 135.00L170.99 134.84L174.11 134.37L177.18 133.60L180.15 132.53L183.01 131.18L185.72 129.55L188.25 127.66L190.59 125.54L191.98 124.06L193.32 122.43L195.16 119.77L196.21 117.94L197.11 116.12L198.30 113.11L199.17 110.07L199.58 108.00L199.84 105.99L199.98 103.81L200.00 97.23L199.84 94.01L199.37 90.89L198.60 87.82L197.53 84.85L196.18 81.99L194.55 79.28L192.66 76.75L190.54 74.41L188.25 72.34L185.72 70.45L183.86 69.30L181.05 67.86L179.83 67.38L179.36 67.32L178.89 67.36L178.37 67.51L177.96 67.74L177.55 68.10L177.27 68.47L177.06 68.89L176.95 69.35L176.92 69.81L176.98 70.28L178.60 74.93L179.90 79.44L180.87 83.69L181.68 88.40L182.21 93.04L182.46 97.41L182.37 99.70L181.99 101.97L181.60 103.34L181.10 104.67L180.49 105.97L179.78 107.21L178.97 108.40L178.07 109.50L177.07 110.54L176.20 111.31L175.08 112.18L173.87 112.97L172.62 113.64L171.30 114.21L169.95 114.67L168.55 115.03L167.15 115.26L165.74 115.38L163.43 115.33L161.17 114.98L158.97 114.34L156.87 113.42L154.92 112.23L153.13 110.79L151.55 109.14L150.20 107.29L149.49 106.06L148.77 104.52L148.28 103.17L147.90 101.78L147.57 99.79L147.33 96.02L146.98 92.98L146.37 89.69L145.61 86.73L144.76 84.11L143.76 81.53L142.62 79.03ZM62.25 141.36L59.40 138.57L57.47 136.43L55.65 134.19L54.15 132.16L52.75 130.06L51.27 127.59L49.91 125.04L48.69 122.43L47.86 120.43L46.99 118.06L46.23 115.66L45.58 113.22L44.97 110.40L44.51 107.55L44.23 105.05L44.01 101.49L43.86 100.32L43.64 99.46L43.34 98.63L42.96 97.83L42.50 97.08L41.97 96.37L41.38 95.72L40.72 95.13L40.01 94.60L39.25 94.15L38.45 93.78L37.62 93.48L36.76 93.27L35.89 93.14L35.01 93.10L34.13 93.15L33.25 93.28L32.40 93.49L31.57 93.79L30.77 94.17L30.01 94.63L29.08 95.35L28.25 96.18L27.38 97.37L26.83 98.41L26.41 99.51L26.15 100.66L26.04 101.83L26.07 103.31L26.26 106.22L26.61 109.48L27.11 112.78L27.67 115.64L28.43 118.82L29.23 121.63L30.28 124.80L31.44 127.86L32.40 130.10L33.59 132.64L34.70 134.81L36.06 137.25L37.32 139.34L38.86 141.69L41.70 145.58L43.47 147.75L45.03 149.54L46.70 151.33L48.68 153.31L50.46 154.97L52.58 156.81L54.48 158.34L56.57 159.91L56.71 158.08L57.07 155.44L57.60 152.83L58.29 150.26L59.06 148.00L60.07 145.54L61.24 143.14ZM141.36 137.75L138.57 140.60L136.70 142.30L134.47 144.13L132.16 145.85L129.75 147.44L127.59 148.73L125.04 150.09L122.43 151.31L120.10 152.27L117.72 153.12L115.31 153.87L113.22 154.42L110.40 155.03L107.55 155.49L105.05 155.77L101.49 155.99L100.32 156.14L99.46 156.36L98.63 156.66L97.83 157.04L97.08 157.50L96.37 158.03L95.72 158.62L95.13 159.28L94.60 159.99L94.15 160.75L93.78 161.55L93.48 162.38L93.27 163.24L93.14 164.11L93.10 164.99L93.15 165.87L93.28 166.75L93.49 167.60L93.79 168.43L94.17 169.23L94.63 169.99L95.55 171.14L96.41 171.94L97.37 172.62L98.41 173.17L99.51 173.59L100.66 173.85L101.83 173.96L103.31 173.93L106.22 173.74L109.48 173.39L112.36 172.96L115.64 172.33L118.82 171.57L122.03 170.64L124.80 169.72L127.86 168.56L130.10 167.60L132.64 166.41L134.81 165.30L137.25 163.94L139.34 162.68L141.69 161.14L145.58 158.30L147.75 156.53L149.54 154.97L151.33 153.30L153.31 151.32L154.97 149.54L156.81 147.42L158.34 145.52L159.91 143.43L158.08 143.29L155.44 142.93L152.83 142.40L150.26 141.71L148.00 140.94L145.54 139.93L143.14 138.76ZM96.12 130.02L94.09 130.15L92.00 130.42L88.83 131.11L86.89 131.70L84.92 132.44L81.99 133.82L80.23 134.84L78.48 136.01L75.94 138.02L74.46 139.41L73.02 140.94L71.01 143.48L69.30 146.14L68.30 148.00L67.47 149.85L66.38 152.90L65.61 155.96L65.15 159.09L65.00 162.19L65.02 168.88L65.16 170.99L65.44 173.08L65.83 175.07L66.38 177.10L67.44 180.08L68.82 183.01L70.45 185.72L72.34 188.25L73.73 189.84L75.16 191.27L77.63 193.37L80.23 195.16L83.00 196.70L85.90 197.95L88.91 198.91L92.00 199.58L94.09 199.85L96.12 199.98L102.77 200.00L105.91 199.85L108.08 199.56L110.14 199.15L112.18 198.60L114.17 197.92L116.12 197.11L118.01 196.18L119.83 195.12L121.58 193.95L123.25 192.66L124.84 191.27L126.98 189.06L128.32 187.43L129.55 185.72L130.70 183.86L132.11 181.12L132.61 179.90L132.68 179.44L132.64 178.89L132.34 178.09L132.07 177.72L131.72 177.40L131.32 177.16L130.88 176.99L130.03 176.93L129.50 177.05L125.55 178.44L122.50 179.37L118.93 180.30L115.29 181.07L111.60 181.68L107.49 182.16L103.23 182.44L100.86 182.42L98.88 182.17L97.19 181.76L95.33 181.10L93.76 180.35L92.07 179.30L90.70 178.24L89.27 176.87L88.16 175.54L87.20 174.14L86.48 172.87L85.79 171.32L85.33 169.95L84.92 168.30L84.70 166.86L84.60 165.16L84.64 163.72L84.85 162.04L85.15 160.61L85.65 158.99L86.20 157.65L86.99 156.15L87.77 154.92L88.81 153.58L89.80 152.52L91.51 151.03L93.18 149.91L94.97 148.99L97.10 148.20L98.49 147.84L99.90 147.61L104.90 147.25L106.72 147.02L108.81 146.67L110.62 146.30L112.68 145.77L114.46 145.25L116.47 144.55L119.87 143.14L123.21 141.44L123.58 141.16L123.94 140.75L124.17 140.34L124.33 139.81L124.36 139.35L124.29 138.80L124.13 138.36L123.89 137.96L123.25 137.34L121.58 136.05L119.77 134.84L117.94 133.79L116.05 132.86L113.18 131.72L110.07 130.83L108.08 130.44L105.99 130.16L102.81 130.00Z"/></svg>
+        Habit Months
+      </span>
+      <button class="glass-btn" id="bk" type="button">Backup</button>
+      <button class="glass-btn round" id="hp" type="button" aria-label="Help">?</button>
+    </div>
+    <div class="head-title-row">
+      <h1 id="title"></h1>
+      <div class="nav-pair">
+        <button class="glass-btn round" id="prev" type="button" aria-label="Previous month">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="glass-btn round" id="next" type="button" aria-label="Next month">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="head-pills">
+      <button class="glass-btn" id="who-pill" type="button" aria-label="Change username"></button>
+      <button class="glass-btn" id="yr" type="button">Year View</button>
+      <button class="glass-btn" id="snap" type="button">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        Snapshot
+      </button>
+    </div>
+    <p class="head-hint" id="hint"></p>
+  </header>
+
+  <div id="list"></div>
+
+  <button class="btn-pri" id="fab" type="button">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    Add habit
+  </button>
+</main>
+
+<div id="snap-host"></div>
+<div id="sheet"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
 <script>
-var COLORS=["#c2410c","#0f766e","#7c3aed","#2563eb","#be185d","#4d7c0f","#7D1420"];
-var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
-var state={habits:[]},storageOK=true;
-try{var raw=localStorage.getItem("hm1");if(raw){var p=JSON.parse(raw);if(p&&Array.isArray(p.habits))state=p}}catch(e){}
-state=migrate(state);
-function migrate(s){
-  if(!s||!Array.isArray(s.habits))s={habits:[]};
-  var n0=Date.now(),mx={};
-  s.habits.forEach(function(h){if(typeof h.o==="number"&&(mx[h.month]||0)<h.o)mx[h.month]=h.o});
-  s.habits.forEach(function(h){
-    if(!h.id)h.id=uid();if(!h.days)h.days={};
-    if(typeof h.t!=="number")h.t=n0;
-    if(typeof h.o!=="number"){mx[h.month]=(mx[h.month]||0)+1000;h.o=mx[h.month]}
-    for(var k in h.days){var e=h.days[k];e.d=e.d?1:0;e.n=typeof e.n==="string"?e.n:"";if(typeof e.t!=="number")e.t=n0}
-  });
-  s.v=2;if(!s.dev)s.dev=uid();return s}
-function live(){return state.habits.filter(function(h){return!h.x})}
-function mh(key){return live().filter(function(h){return h.month===key}).sort(function(a,b){return a.o-b.o})}
-function nextO(key){var m=0;state.habits.forEach(function(h){if(h.month===key&&h.o>m)m=h.o});return m+1000}
-function save(){try{localStorage.setItem("hm1",JSON.stringify(state));storageOK=true}catch(e){storageOK=false}document.getElementById("warn").hidden=storageOK}
-var user="",view="month",now=new Date(),vy=now.getFullYear(),vm=now.getMonth(),newColor=0,menuId=null,delArm=null,longFired=false,timer=null;
-function pad(n){return n<10?"0"+n:""+n}
-function mk(y,m){return y+"-"+pad(m+1)}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function $(id){return document.getElementById(id)}
-function toast(t){var e=$("toast");e.textContent=t;e.className="show";clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=""},2400)}
-function uid(){return "h"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function stats(h,dim){
-  var done=0,best=0,run=0,i,d;
-  for(i=1;i<=dim;i++){d=h.days[h.month+"-"+pad(i)];if(d&&d.d){done++;run++;if(run>best)best=run}else run=0}
-  var cur=0,start=0,isNow=(vy===now.getFullYear()&&vm===now.getMonth());
-  if(isNow){start=now.getDate();var t=h.days[h.month+"-"+pad(start)];if(!(t&&t.d))start--}
-  else if(new Date(vy,vm,1)<new Date(now.getFullYear(),now.getMonth(),1))start=dim;
-  for(i=start;i>=1;i--){d=h.days[h.month+"-"+pad(i)];if(d&&d.d)cur++;else break}
-  return{done:done,cur:cur,best:best}
-}
-function render(){
-  $("hint").hidden=$("addsec").hidden=$("fab").hidden=(view==="year");$("who").textContent=user;
-  if(view==="year"){renderYear();return}
-  $("title").innerHTML=MN[vm]+"<small>"+vy+"</small>";
-  var key=mk(vy,vm),hs=mh(key);
-  $("count").textContent=hs.length+(hs.length===1?" habit":" habits");
-  var dim=new Date(vy,vm+1,0).getDate(),first=new Date(vy,vm,1).getDay(),out="";
-  if(!hs.length){var pm=prevMonths(key);out='<div class="empty">No habits for '+MN[vm]+' yet.<br>'+(pm.length?'Bring habits over from an earlier month, or add one below.<br><button class="pri" style="margin-top:12px" data-cpv="1">Copy from previous months</button>':'Add your first one below.')+'</div>'}
-  hs.forEach(function(h){
-    var s=stats(h,dim);
-    out+='<section class="card" style="--c:'+h.color+'"><div class="ch"><h2>'+esc(h.name)+'</h2><button class="ic" data-menu="'+h.id+'" aria-label="Edit habit">⋯</button></div>';
-    out+='<div class="stats"><span><b>'+s.done+'</b>/'+dim+' days</span><span>Streak <b>'+s.cur+'</b></span><span>Best <b>'+s.best+'</b></span>'+(h.goal?'<span>Goal <b>'+Math.min(s.done,h.goal)+'/'+h.goal+'</b></span>':'')+'</div>'+(h.goal?'<div class="pg"><i style="width:'+Math.min(100,Math.round(s.done/h.goal*100))+'%"></i></div>':'')+'<div class="grid">';
-    "SMTWTFS".split("").forEach(function(w){out+='<div class="wd">'+w+'</div>'});
-    for(var b=0;b<first;b++)out+='<div></div>';
-    var todayN=(vy===now.getFullYear()&&vm===now.getMonth())?now.getDate():(new Date(vy,vm,1)<new Date(now.getFullYear(),now.getMonth(),1)?99:0);
-    var ls=function(n){if(n>todayN)return "future";var p=h.days[key+"-"+pad(n-1)],c=h.days[key+"-"+pad(n)];return(p&&p.d&&c&&c.d)?"linked":"broken"};
-    for(var d=1;d<=dim;d++){
-      var dk=key+"-"+pad(d),e=h.days[dk],on=e&&e.d,note=e&&e.n,col=(first+d-1)%7,bar="",rb="";
-      var td=(vy===now.getFullYear()&&vm===now.getMonth()&&d===now.getDate())?" today":"";
-      if(d>1)bar='<span class="lnk '+ls(d)+(col===0?" half":"")+'"></span>';
-      if(col===6&&d<dim)rb='<span class="lnk r half '+ls(d+1)+'"></span>';
-      out+='<div class="cell">'+bar+rb+'<button class="day'+(on?" on":"")+td+'" data-h="'+h.id+'" data-d="'+dk+'" aria-pressed="'+(on?"true":"false")+'" aria-label="'+MN[vm]+' '+d+'">'+d+(note?'<span class="dot" data-note="1"><i></i></span>':'')+'</button></div>';
-    }
-    out+='</div>';
-    if(menuId===h.id){
-      out+='<div class="menu"><input id="rn" value="'+esc(h.name)+'" maxlength="40" aria-label="Rename habit"><input id="gl" type="number" inputmode="numeric" min="1" max="31" placeholder="Goal (days)" value="'+(h.goal||"")+'" aria-label="Monthly goal in days"><button class="txt" data-rename="'+h.id+'">Save</button><button class="txt" data-up="'+h.id+'" aria-label="Move up">▲</button><button class="txt" data-dn="'+h.id+'" aria-label="Move down">▼</button><button class="txt" data-next="'+h.id+'">To next month</button><button class="del" data-del="'+h.id+'">'+(delArm===h.id?"Tap again to delete":"Delete habit")+'</button></div>';
-    }
-    out+='</section>';
-  });
-  $("list").innerHTML=out;
-}
-function find(id){return state.habits.filter(function(h){return h.id===id})[0]}
-function todayKey(){var t=new Date();return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())}
-function dayKey(t){return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())}
-function canEdit(dk,at){var t=at||new Date();if(dk===dayKey(t))return true;return t.getHours()<12&&dk===dayKey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-1))}
-function refreshDay(){if(new Date().toDateString()!==now.toDateString()){now=new Date();closeSheet();render()}}
-setInterval(refreshDay,30000);document.addEventListener("visibilitychange",refreshDay);
-function viewLocked(id,dk){
-  var h=find(id),e=h.days[dk],p=dk.split("-");
-  if(!e||!e.n){toast(dk<todayKey()?"That day is locked. Yesterday stays open until noon.":"That day hasn’t come yet.");return}
-  $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>'+esc(h.name)+'</h3><p>'+MN[+p[1]-1]+' '+(+p[2])+' · '+(e.d?"Done":"Not done")+'</p><p style="color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere">'+esc(e.n)+'</p><div class="row"><button class="txt" id="cx">Close</button></div></div></div>';
-  bindClose()}
-function openBackupMenu(){
-  if(!window.hmSync){openBackup();return}
-  $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>Backup</h3><p>Choose how to keep your habits safe.</p><div class="row"><button class="pri" id="m-sync" style="width:100%">Sync online with Google</button></div><div class="row"><button class="txt" id="m-man" style="width:100%">Manual backup</button></div><div class="row"><button class="txt" id="cx">Close</button></div></div></div>';
-  bindClose();$("m-sync").onclick=function(){window.hmSync.panel()};$("m-man").onclick=openBackup}
-function toggle(id,dk){if(!canEdit(dk)){viewLocked(id,dk);return}var h=find(id),e=h.days[dk]||{d:0,n:""};e.d=e.d?0:1;setDay(h,dk,e);save();render()}
-function setDay(h,dk,e){e.t=Date.now();h.days[dk]=e}
-function closeSheet(){$("sheet").innerHTML=""}
-function openNote(id,dk){
-  if(!canEdit(dk)){viewLocked(id,dk);return}
-  var h=find(id),e=h.days[dk]||{d:0,n:""},p=dk.split("-"),label=MN[+p[1]-1]+" "+(+p[2]);
-  $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>'+esc(h.name)+'</h3><p>'+label+'</p><label class="chk"><input type="checkbox" id="dn"'+(e.d?" checked":"")+'> Done this day</label><textarea id="nt" placeholder="e.g. Read for 30 minutes" aria-label="Note">'+esc(e.n||"")+'</textarea><div class="row"><button class="pri" id="sv">Save</button><button class="txt" id="cx">Cancel</button></div></div></div>';
-  $("sv").onclick=function(){setDay(h,dk,{d:$("dn").checked?1:0,n:$("nt").value.trim()});save();closeSheet();render()};
-  $("cx").onclick=closeSheet;
-  $("ov").onclick=function(ev){if(ev.target.id==="ov")closeSheet()};
-}
-function openBackup(){
-  $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>Backup and restore</h3><p>Copy this text and keep it somewhere safe (notes app, email to yourself). To restore, paste a saved backup here and tap Restore.</p><textarea id="bt" aria-label="Backup data"></textarea><div class="row"><button class="pri" id="cp">Copy</button><button class="txt" id="rs">Restore</button><button class="txt" id="cx">Close</button></div></div></div>';
-  var t=$("bt");t.value=JSON.stringify(state);
-  $("cp").onclick=function(){t.focus();t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}
-    if(!ok&&navigator.clipboard){navigator.clipboard.writeText(t.value).then(function(){toast("Copied")},function(){toast("Select the text and copy it by hand")});return}
-    toast(ok?"Copied":"Select the text and copy it by hand")};
-  $("rs").onclick=function(){try{var p=JSON.parse(t.value);if(!p||!Array.isArray(p.habits))throw 0;state=migrate(p);save();closeSheet();render();toast("Backup restored")}catch(e){toast("That text isn’t a valid backup")}};
-  $("cx").onclick=closeSheet;$("ov").onclick=function(ev){if(ev.target.id==="ov")closeSheet()};
-}
-function bindClose(){var c=$("cx");if(c)c.onclick=closeSheet;$("ov").onclick=function(ev){if(ev.target.id==="ov")closeSheet()}}
-function move(id,dir){var h=find(id),L=mh(h.month),p=L.map(function(x){return x.id}).indexOf(id),q=p+dir;if(q<0||q>=L.length)return;
-  var a=L[p],b=L[q],t=a.o,n=Date.now();a.o=b.o;b.o=t;a.t=n;b.t=n;save();render()}
-function doneCount(h){var n=0;for(var k in h.days)if(h.days[k].d)n++;return n}
-function showWelcome(){
-  $("sheet").innerHTML='<div class="ov full"><div class="sheet" style="text-align:center"><img src="icon-192.png" alt="" width="88" height="88" style="border-radius:20px"><p>Step 1 of 3</p><h3 style="font-size:26px">Welcome to Habit Months</h3><p style="font-weight:600;color:var(--ink)">Build the chain. Build the habit.</p><p>Tick a day, grow a chain. Track as many habits as you like, month by month, and see your streaks, goals and progress at a glance.</p><div class="row" style="justify-content:center"><button class="pri" id="go">Get started</button></div></div></div>';
-  $("go").onclick=function(){showName(true)}}
-function showName(tips){
-  $("sheet").innerHTML='<div class="ov full"><div class="sheet">'+(tips?'<p>Step 2 of 3</p>':'')+'<h3>What should we call you?</h3><p>Your name appears on the images you share, next to Habit Months, so people can tell whose record it is.</p><input id="un" maxlength="24" placeholder="Your username" value="'+esc(user)+'" aria-label="Username"><div class="row"><button class="pri" id="unok">Continue</button>'+(user&&!tips?'<button class="txt" id="cx">Cancel</button>':'')+'</div></div></div>';
-  function go(){var v=$("un").value.trim();if(!v){toast("Type a name first");return}user=v;state.p={u:v,t:Date.now()};save();try{localStorage.setItem("hm1user",v)}catch(e){}closeSheet();render();if(tips){var first=function(){try{localStorage.setItem("hm1seen","1")}catch(e){}closeSheet();render();if(!live().length)sheetAdd(true,true)};if(window.hmSync)window.hmSync.offer(first);else first()}else try{localStorage.setItem("hm1seen","1")}catch(e){}}
-  $("unok").onclick=go;$("un").onkeydown=function(e){if(e.key==="Enter")go()};
-  if($("cx"))$("cx").onclick=closeSheet}
-function openHelp(first){$("sheet").innerHTML='<div class="ov'+(first?" full":"")+'" id="ov"><div class="sheet"><h3>Welcome to Habit Months</h3><p>Build chains of days. Here is how it works:</p><ul class="tips"><li>Add a habit at the bottom, then tap today to link it to your chain. You can tick today, and yesterday until noon. After that a missed day stays broken.</li><li>Press and hold an open day to add a note. Tap a dot to read older notes.</li><li>Tap ⋯ on a habit to rename it, set a monthly goal, move it up or down, or delete it.</li><li>In a new month, tap Copy from previous months, or use To next month in a habit’s ⋯ menu.</li><li>Snapshot makes a shareable image of the month you are viewing, or of the year when you are in the Year view.</li><li>Your data stays on this phone. Tap Backup now and then and save the text somewhere safe.</li></ul><p style="margin:0 0 12px">Name on shared images: <b>'+esc(user||"not set")+'</b> <button class="txt" id="chn" style="margin-left:6px">Change</button></p><div class="row"><button class="pri" id="cx">Got it</button></div></div></div>';bindClose();$("chn").onclick=function(){showName(false)};if(first)$("cx").onclick=function(){closeSheet();try{localStorage.setItem("hm1seen","1")}catch(e){}}}
-function nextKey(k){var p=k.split("-"),y=+p[0],m=+p[1];if(m===12){y++;m=0}return y+"-"+pad(m+1)}
-function copyHabit(h,nk){var nm=h.name.toLowerCase();if(live().some(function(x){return x.month===nk&&x.name.toLowerCase()===nm}))return false;state.habits.push({id:uid(),name:h.name,color:h.color,goal:h.goal,month:nk,o:nextO(nk),t:Date.now(),days:{}});return true}
-function prevMonths(key){var seen={};live().forEach(function(h){if(h.month<key)seen[h.month]=1});return Object.keys(seen).sort().reverse()}
-function openCopyPrev(sel){
-  var key=mk(vy,vm),pm=prevMonths(key);if(!pm.length)return;sel=sel||pm[0];
-  var cur=mh(key).map(function(h){return h.name.toLowerCase()});
-  var opts=pm.map(function(k){var p=k.split("-");return'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+MN[+p[1]-1]+' '+p[0]+'</option>'}).join("");
-  var list=mh(sel).map(function(h){var dup=cur.indexOf(h.name.toLowerCase())>=0;return'<label class="chk"><input type="checkbox" data-id="'+h.id+'"'+(dup?' disabled':' checked')+'><span style="color:'+h.color+'">●</span><span>'+esc(h.name)+(dup?' <span class="mute">(already added)</span>':'')+'</span></label>'}).join("");
-  $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>Copy from previous months</h3><p>Pick a month, then tick the habits to bring into '+MN[vm]+'.</p><select id="pmsel" aria-label="Month to copy from">'+opts+'</select><div style="margin:12px 0 4px">'+list+'</div><div class="row"><button class="pri" id="cpgo">Copy selected</button><button class="txt" id="cx">Cancel</button></div></div></div>';
-  $("pmsel").onchange=function(){openCopyPrev(this.value)};
-  $("cpgo").onclick=function(){var n=0;[].forEach.call(document.querySelectorAll("#sheet input[data-id]:checked"),function(c){if(copyHabit(find(c.dataset.id),key))n++});save();closeSheet();render();toast(n?n+(n===1?" habit":" habits")+" copied":"Nothing was selected")};
-  bindClose()}
-function rr(x,X,Y,W,H,R){if(W<=0)return;R=Math.min(R,W/2,H/2);x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath();x.fill()}
 var MARK="M94.05 0.16L91.96 0.43L89.89 0.84L86.86 1.71L83.92 2.87L82.03 3.80L80.20 4.86L78.45 6.03L76.78 7.31L74.43 9.43L72.99 10.97L71.66 12.60L69.86 15.20L68.32 17.96L67.06 20.86L66.10 23.87L65.62 25.93L65.28 28.00L65.02 31.15L65.02 38.85L65.28 42.00L65.84 45.11L66.71 48.14L67.87 51.08L69.32 53.90L70.43 55.69L71.66 57.40L73.70 59.81L75.19 61.30L76.78 62.69L79.31 64.57L82.03 66.20L84.88 67.55L87.86 68.61L90.93 69.38L94.05 69.84L97.21 70.00L103.85 69.98L107.00 69.72L110.11 69.16L113.14 68.29L116.08 67.13L118.90 65.68L120.69 64.57L122.40 63.34L124.81 61.30L126.30 59.81L127.69 58.22L129.57 55.69L131.20 52.97L132.55 50.12L133.61 47.14L134.38 44.07L134.84 40.95L135.00 37.79L134.98 31.15L134.72 28.00L134.16 24.89L133.29 21.86L132.13 18.92L130.68 16.10L128.97 13.45L127.01 10.97L124.81 8.70L122.40 6.66L119.80 4.86L117.04 3.32L115.12 2.45L112.14 1.39L109.07 0.62L105.95 0.16L103.85 0.02L97.21 0.00ZM104.44 19.69L106.06 20.01L107.62 20.54L108.74 21.07L110.15 21.95L111.42 22.99L112.55 24.20L113.51 25.54L114.29 27.00L114.75 28.15L115.09 29.34L115.31 30.56L115.42 32.21L115.42 37.79L115.36 39.03L115.09 40.66L114.75 41.85L114.46 42.62L113.73 44.10L113.05 45.15L112.01 46.42L111.12 47.28L110.15 48.05L109.10 48.73L107.62 49.46L106.46 49.87L104.85 50.25L103.62 50.39L96.80 50.41L95.56 50.31L94.34 50.09L93.54 49.87L92.38 49.46L91.26 48.93L89.85 48.05L88.88 47.28L87.99 46.42L86.95 45.15L86.27 44.10L85.54 42.62L85.13 41.46L84.83 40.25L84.61 38.62L84.59 31.80L84.69 30.56L84.83 29.75L85.13 28.54L85.54 27.38L86.07 26.26L86.71 25.19L87.45 24.20L88.28 23.28L89.20 22.45L90.19 21.71L91.26 21.07L92.38 20.54L93.54 20.13L94.34 19.91L95.15 19.75L96.38 19.61L102.79 19.58ZM59.50 61.32L62.25 58.64L61.24 56.86L60.07 54.46L59.06 52.00L58.29 49.74L57.60 47.17L57.07 44.56L56.71 41.92L56.57 40.09L54.05 42.00L51.80 43.85L49.62 45.80L47.52 47.83L45.51 49.93L43.58 52.12L41.73 54.38L40.09 56.57L41.92 56.71L44.56 57.07L47.17 57.60L49.74 58.29L52.00 59.06L54.46 60.07L56.86 61.24L58.64 62.25ZM137.75 58.64L140.60 61.43L142.30 63.30L144.13 65.53L145.85 67.84L147.44 70.25L148.73 72.41L150.09 74.96L151.31 77.57L152.27 79.90L153.12 82.28L153.77 84.34L154.42 86.78L155.03 89.60L155.49 92.45L155.77 94.95L155.99 98.51L156.14 99.68L156.36 100.54L156.66 101.37L157.04 102.17L157.50 102.92L158.03 103.63L158.62 104.28L159.28 104.87L159.99 105.40L160.75 105.85L161.55 106.22L162.38 106.52L163.24 106.73L164.11 106.86L164.99 106.90L165.87 106.85L166.75 106.72L167.60 106.51L168.43 106.21L169.23 105.83L169.99 105.37L170.92 104.65L171.94 103.59L172.62 102.63L173.17 101.59L173.59 100.49L173.85 99.34L173.96 98.17L173.93 96.69L173.74 93.78L173.39 90.52L172.96 87.64L172.33 84.36L171.55 81.12L170.64 77.97L169.72 75.20L168.56 72.14L167.60 69.90L166.41 67.36L165.30 65.19L163.94 62.75L162.68 60.66L161.14 58.31L158.30 54.42L156.53 52.25L154.93 50.41L153.30 48.67L151.32 46.69L149.54 45.03L147.42 43.19L145.52 41.66L143.43 40.09L143.29 41.92L142.93 44.56L142.40 47.17L141.71 49.74L140.84 52.26L139.93 54.46L138.76 56.86ZM19.95 132.56L20.56 132.68L21.11 132.64L21.63 132.49L22.16 132.17L22.60 131.72L22.88 131.25L23.05 130.65L23.08 130.11L22.95 129.50L21.39 125.05L20.35 121.48L19.35 117.38L18.58 113.29L17.94 108.52L17.59 103.78L17.56 101.13L17.69 99.74L17.89 98.61L18.49 96.40L19.37 94.29L20.53 92.31L21.93 90.50L23.56 88.89L25.38 87.51L27.37 86.37L29.50 85.50L30.87 85.10L32.01 84.86L33.42 84.68L34.84 84.60L36.26 84.64L37.42 84.76L38.81 85.01L40.19 85.38L41.29 85.76L42.61 86.33L43.87 86.99L45.07 87.76L46.00 88.46L47.07 89.40L48.06 90.41L48.97 91.51L49.94 92.93L50.77 94.45L51.45 96.03L52.03 97.93L52.43 100.19L52.69 104.29L53.11 107.61L53.77 110.92L54.66 114.17L55.66 117.04L56.85 119.86L58.52 123.14L59.06 123.80L59.81 124.23L60.65 124.36L61.49 124.20L62.22 123.74L63.37 122.37L64.59 120.65L65.70 118.86L66.66 117.07L67.92 114.17L68.89 111.17L69.56 108.08L69.93 104.94L70.00 102.77L70.00 97.19L69.93 95.06L69.56 91.92L69.15 89.86L68.62 87.90L67.56 84.92L66.21 82.06L64.55 79.28L62.66 76.75L60.54 74.41L58.19 72.29L55.65 70.41L53.86 69.30L52.07 68.34L49.17 67.08L46.17 66.11L43.08 65.44L39.94 65.07L37.77 65.00L32.19 65.00L30.06 65.07L28.04 65.27L25.96 65.61L22.90 66.38L19.92 67.44L17.06 68.79L14.35 70.41L11.75 72.34L9.41 74.46L7.97 76.00L6.68 77.57L4.88 80.17L3.34 82.93L2.05 85.90L1.09 88.91L0.42 92.00L0.07 95.14L0.00 97.19L0.00 102.77L0.15 105.91L0.63 109.11L1.09 111.09L1.70 113.11L2.89 116.12L4.34 118.93L5.41 120.65L6.63 122.37L8.73 124.84L11.00 127.03L12.63 128.37L14.28 129.55L17.06 131.21L18.88 132.11ZM141.36 76.66L140.75 76.06L140.34 75.83L139.89 75.69L139.42 75.64L138.96 75.67L138.51 75.80L138.09 76.02L137.61 76.42L136.63 77.63L135.41 79.35L134.34 81.07L133.34 82.93L132.47 84.85L131.38 87.90L130.83 89.93L130.42 92.00L130.16 94.01L130.02 96.12L130.00 102.81L130.15 105.91L130.63 109.11L131.40 112.18L132.08 114.17L132.89 116.12L133.79 117.94L134.84 119.77L136.68 122.43L138.02 124.06L139.46 125.59L141.00 127.03L142.57 128.32L145.23 130.16L147.06 131.21L148.88 132.11L151.89 133.30L154.93 134.17L157.00 134.58L159.01 134.84L161.19 134.98L167.77 135.00L170.99 134.84L174.11 134.37L177.18 133.60L180.15 132.53L183.01 131.18L185.72 129.55L188.25 127.66L190.59 125.54L191.98 124.06L193.32 122.43L195.16 119.77L196.21 117.94L197.11 116.12L198.30 113.11L199.17 110.07L199.58 108.00L199.84 105.99L199.98 103.81L200.00 97.23L199.84 94.01L199.37 90.89L198.60 87.82L197.53 84.85L196.18 81.99L194.55 79.28L192.66 76.75L190.54 74.41L188.25 72.34L185.72 70.45L183.86 69.30L181.05 67.86L179.83 67.38L179.36 67.32L178.89 67.36L178.37 67.51L177.96 67.74L177.55 68.10L177.27 68.47L177.06 68.89L176.95 69.35L176.92 69.81L176.98 70.28L178.60 74.93L179.90 79.44L180.87 83.69L181.68 88.40L182.21 93.04L182.46 97.41L182.37 99.70L181.99 101.97L181.60 103.34L181.10 104.67L180.49 105.97L179.78 107.21L178.97 108.40L178.07 109.50L177.07 110.54L176.20 111.31L175.08 112.18L173.87 112.97L172.62 113.64L171.30 114.21L169.95 114.67L168.55 115.03L167.15 115.26L165.74 115.38L163.43 115.33L161.17 114.98L158.97 114.34L156.87 113.42L154.92 112.23L153.13 110.79L151.55 109.14L150.20 107.29L149.49 106.06L148.77 104.52L148.28 103.17L147.90 101.78L147.57 99.79L147.33 96.02L146.98 92.98L146.37 89.69L145.61 86.73L144.76 84.11L143.76 81.53L142.62 79.03ZM62.25 141.36L59.40 138.57L57.47 136.43L55.65 134.19L54.15 132.16L52.75 130.06L51.27 127.59L49.91 125.04L48.69 122.43L47.86 120.43L46.99 118.06L46.23 115.66L45.58 113.22L44.97 110.40L44.51 107.55L44.23 105.05L44.01 101.49L43.86 100.32L43.64 99.46L43.34 98.63L42.96 97.83L42.50 97.08L41.97 96.37L41.38 95.72L40.72 95.13L40.01 94.60L39.25 94.15L38.45 93.78L37.62 93.48L36.76 93.27L35.89 93.14L35.01 93.10L34.13 93.15L33.25 93.28L32.40 93.49L31.57 93.79L30.77 94.17L30.01 94.63L29.08 95.35L28.25 96.18L27.38 97.37L26.83 98.41L26.41 99.51L26.15 100.66L26.04 101.83L26.07 103.31L26.26 106.22L26.61 109.48L27.11 112.78L27.67 115.64L28.43 118.82L29.23 121.63L30.28 124.80L31.44 127.86L32.40 130.10L33.59 132.64L34.70 134.81L36.06 137.25L37.32 139.34L38.86 141.69L41.70 145.58L43.47 147.75L45.03 149.54L46.70 151.33L48.68 153.31L50.46 154.97L52.58 156.81L54.48 158.34L56.57 159.91L56.71 158.08L57.07 155.44L57.60 152.83L58.29 150.26L59.06 148.00L60.07 145.54L61.24 143.14ZM141.36 137.75L138.57 140.60L136.70 142.30L134.47 144.13L132.16 145.85L129.75 147.44L127.59 148.73L125.04 150.09L122.43 151.31L120.10 152.27L117.72 153.12L115.31 153.87L113.22 154.42L110.40 155.03L107.55 155.49L105.05 155.77L101.49 155.99L100.32 156.14L99.46 156.36L98.63 156.66L97.83 157.04L97.08 157.50L96.37 158.03L95.72 158.62L95.13 159.28L94.60 159.99L94.15 160.75L93.78 161.55L93.48 162.38L93.27 163.24L93.14 164.11L93.10 164.99L93.15 165.87L93.28 166.75L93.49 167.60L93.79 168.43L94.17 169.23L94.63 169.99L95.55 171.14L96.41 171.94L97.37 172.62L98.41 173.17L99.51 173.59L100.66 173.85L101.83 173.96L103.31 173.93L106.22 173.74L109.48 173.39L112.36 172.96L115.64 172.33L118.82 171.57L122.03 170.64L124.80 169.72L127.86 168.56L130.10 167.60L132.64 166.41L134.81 165.30L137.25 163.94L139.34 162.68L141.69 161.14L145.58 158.30L147.75 156.53L149.54 154.97L151.33 153.30L153.31 151.32L154.97 149.54L156.81 147.42L158.34 145.52L159.91 143.43L158.08 143.29L155.44 142.93L152.83 142.40L150.26 141.71L148.00 140.94L145.54 139.93L143.14 138.76ZM96.12 130.02L94.09 130.15L92.00 130.42L88.83 131.11L86.89 131.70L84.92 132.44L81.99 133.82L80.23 134.84L78.48 136.01L75.94 138.02L74.46 139.41L73.02 140.94L71.01 143.48L69.30 146.14L68.30 148.00L67.47 149.85L66.38 152.90L65.61 155.96L65.15 159.09L65.00 162.19L65.02 168.88L65.16 170.99L65.44 173.08L65.83 175.07L66.38 177.10L67.44 180.08L68.82 183.01L70.45 185.72L72.34 188.25L73.73 189.84L75.16 191.27L77.63 193.37L80.23 195.16L83.00 196.70L85.90 197.95L88.91 198.91L92.00 199.58L94.09 199.85L96.12 199.98L102.77 200.00L105.91 199.85L108.08 199.56L110.14 199.15L112.18 198.60L114.17 197.92L116.12 197.11L118.01 196.18L119.83 195.12L121.58 193.95L123.25 192.66L124.84 191.27L126.98 189.06L128.32 187.43L129.55 185.72L130.70 183.86L132.11 181.12L132.61 179.90L132.68 179.44L132.64 178.89L132.34 178.09L132.07 177.72L131.72 177.40L131.32 177.16L130.88 176.99L130.03 176.93L129.50 177.05L125.55 178.44L122.50 179.37L118.93 180.30L115.29 181.07L111.60 181.68L107.49 182.16L103.23 182.44L100.86 182.42L98.88 182.17L97.19 181.76L95.33 181.10L93.76 180.35L92.07 179.30L90.70 178.24L89.27 176.87L88.16 175.54L87.20 174.14L86.48 172.87L85.79 171.32L85.33 169.95L84.92 168.30L84.70 166.86L84.60 165.16L84.64 163.72L84.85 162.04L85.15 160.61L85.65 158.99L86.20 157.65L86.99 156.15L87.77 154.92L88.81 153.58L89.80 152.52L91.51 151.03L93.18 149.91L94.97 148.99L97.10 148.20L98.49 147.84L99.90 147.61L104.90 147.25L106.72 147.02L108.81 146.67L110.62 146.30L112.68 145.77L114.46 145.25L116.47 144.55L119.87 143.14L123.21 141.44L123.58 141.16L123.94 140.75L124.17 140.34L124.33 139.81L124.36 139.35L124.29 138.80L124.13 138.36L123.89 137.96L123.25 137.34L121.58 136.05L119.77 134.84L117.94 133.79L116.05 132.86L113.18 131.72L110.07 130.83L108.08 130.44L105.99 130.16L102.81 130.00Z";
-function brandFoot(x,P,F){
-  var t="Habit Months"+(user?" - "+user:"");x.font='600 26px '+F;x.textAlign="left";
-  var S=40,left=540-(S+12+x.measureText(t).width)/2,top=1016,g=x.createLinearGradient(left,top,left+S,top+S);
-  g.addColorStop(0,"#7D1420");g.addColorStop(.4,"#D63A18");g.addColorStop(1,"#FFB52C");
-  x.fillStyle=g;rr(x,left,top,S,S,9);
-  if(window.Path2D){x.save();x.translate(left+S*.12,top+S*.12);x.scale(S*.76/200,S*.76/200);x.fillStyle="#fff";x.fill(new Path2D(MARK),"evenodd");x.restore()}
-  x.fillStyle=P.mute;x.fillText(t,left+S+12,1045)}
-function snapCanvas(th,hs,key){
-  var P=th==="dark"?{bg:"#0e1418",ink:"#e8eef2",mute:"#92a0ab",trk:"#26323a"}:{bg:"#f4f6f8",ink:"#14202b",mute:"#66737f",trk:"#dde3e8"};
-  var ld=(document.fonts&&document.fonts.load)?document.fonts.load('800 40px "Bricolage Grotesque"').catch(function(){}):Promise.resolve();
-  return ld.then(function(){
-    var cv=document.createElement("canvas");cv.width=cv.height=1080;var x=cv.getContext("2d"),F='"Bricolage Grotesque",system-ui,sans-serif',dim=new Date(vy,vm+1,0).getDate(),tot=0;
-    var st=hs.map(function(h){var s=stats(h,dim);tot+=s.done;return s});
-    x.fillStyle=P.bg;x.fillRect(0,0,1080,1080);x.textBaseline="alphabetic";
-    x.fillStyle=P.ink;x.font='800 76px '+F;x.fillText(MN[vm]+" "+vy,80,135);
-    x.fillStyle=P.mute;x.font='600 32px '+F;x.fillText(hs.length?tot+" days ticked across "+hs.length+(hs.length===1?" habit":" habits"):"No habits selected",80,190);
-    var top=245,n=Math.max(hs.length,1),bh=Math.min(150,(990-top)/n),sc=Math.max(.55,bh/150);
-    hs.forEach(function(h,i){var s=st[i],y=top+i*bh,tgt=h.goal||dim,pct=Math.min(1,s.done/tgt);
-      x.fillStyle=h.color;x.beginPath();x.arc(92,y+40*sc-10*sc,10*sc+2,0,7);x.fill();
-      x.fillStyle=P.ink;x.font='800 '+Math.round(38*sc)+'px '+F;x.textAlign="left";
-      var t=h.name,cut=false;while(x.measureText(t).width>520&&t.length>1){t=t.slice(0,-1);cut=true}
-      x.fillText(cut?t+"…":t,116,y+40*sc);
-      x.fillStyle=P.mute;x.font='600 '+Math.round(28*sc)+'px '+F;x.textAlign="right";
-      x.fillText((h.goal?s.done+"/"+h.goal+" goal":s.done+"/"+dim+" days")+" · best "+s.best,1000,y+40*sc);x.textAlign="left";
-      x.fillStyle=P.trk;rr(x,80,y+58*sc,920,14,7);x.fillStyle=h.color;rr(x,80,y+58*sc,920*pct,14,7);
-      var w=(920-(dim-1)*4)/dim;
-      for(var d=1;d<=dim;d++){var e=h.days[key+"-"+pad(d)];x.fillStyle=e&&e.d?h.color:P.trk;rr(x,80+(d-1)*(w+4),y+88*sc,w,24*sc,5)}
-    });
-    brandFoot(x,P,F);
-    return cv})}
-var snapTheme="dark";
-function openSnap(){
-  var key=mk(vy,vm),hs=mh(key),blob=null,url=null,fname="habits-"+MN[vm].toLowerCase()+"-"+vy+".png";
-  var list=hs.map(function(h){return'<label class="chk" style="margin:0 0 8px"><input type="checkbox" data-s="'+h.id+'" checked><span style="color:'+h.color+'">●</span><span>'+esc(h.name)+'</span></label>'}).join("");
-  $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>Snapshot image</h3><p>Choose a look and the habits to include, then share or download.</p><div class="row" style="margin:0 0 10px"><button class="txt" id="thl">Light</button><button class="txt" id="thd">Dark</button></div><p style="margin:0 0 6px"><b>Habits to include</b></p><div id="sel" style="margin:0 0 10px">'+list+'</div><img id="sp" alt="Snapshot preview" style="width:100%;aspect-ratio:1;border-radius:12px;display:block;background:var(--empty)"><div class="row"><button class="pri" id="shr">Share</button><button class="txt" id="dl">Download</button><button class="txt" id="cx">Close</button></div></div></div>';
+var COLORS = ["#D63A18", "#0F766E", "#7D1420", "#FFB52C", "#7C3AED", "#EA580C", "#2563EB", "#16A34A"];
+var WELCOME_COLORS = ["#D63A18", "#0F766E", "#7D1420", "#FFB52C"];
+var MN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+var MS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+/* ---------- inline SVG icon library (zero external font dependency) ---------- */
+var ICONS = {
+  close: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  back: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg>',
+  plus: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  arrowR: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>',
+  chevR: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
+  chevD: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+  check: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  more: '<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  edit: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  flag: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>',
+  up: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>',
+  down: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m6-6-6 6-6-6"/></svg>',
+  sendNext: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 15h6m-2.5-2.5L15 15l-2.5 2.5"/></svg>',
+  trash: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>',
+  copy: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  calPlus: '<svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v5m-2.5-2.5h5"/></svg>',
+  history: '<svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
+  lock: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  download: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+  share: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0-12 4 4m-4-4-4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
+  chkBox: '<svg class="ico ico-sm ico-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>',
+  boxEmpty: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/></svg>',
+  cloud: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>',
+  cloudOk: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m9.5 13.5 2 2 3.5-3.5"/></svg>',
+  sync: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>',
+  logout: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+  warn: '<svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.29 3.86-8.47 14.14A2 2 0 0 0 3.53 21h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  warnSm: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.29 3.86-8.47 14.14A2 2 0 0 0 3.53 21h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  errCircle: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>',
+  info: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  okCircle: '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>',
+  link: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  note: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4ZM3 7h8M3 11h5"/></svg>',
+  camera: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+  grid: '<svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>',
+  googleG: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.8 10.2h-9.6v3.7h5.6c-.3 1.4-1.2 2.6-2.5 3.4-.9.6-2 .9-3.1.9-2.4 0-4.4-1.6-5.1-3.8a5.4 5.4 0 0 1 0-3.4c.7-2.2 2.7-3.8 5.1-3.8 1.3 0 2.5.4 3.4 1.3l2.6-2.6A9.1 9.1 0 0 0 12.2 3C8.4 3 5.1 5.2 3.5 8.4a9.2 9.2 0 0 0 0 8.2C5.1 19.8 8.4 22 12.2 22c2.5 0 4.6-.8 6.2-2.2 1.8-1.6 2.9-4 2.9-7 0-.7-.1-1.3-.2-2z"/></svg>'
+};
+
+function brandSvg(cls) {
+  return '<svg class="' + (cls || "") + '" viewBox="0 0 200 200" aria-hidden="true"><path fill="#FFFFFF" fill-rule="evenodd" d="' + MARK + '"/></svg>';
+}
+
+/* ---------- WCAG contrast helper for automatic light/dark text on any color ---------- */
+function hexRgb(hex) {
+  var h = String(hex || "").replace("#", "");
+  if (h.length !== 6) return [214, 58, 24];
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+function luminance(hex) {
+  var rgb = hexRgb(hex).map(function (c) {
+    c /= 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+}
+function contrastRatio(a, b) {
+  var l1 = luminance(a), l2 = luminance(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+function contrastInk(bgHex) {
+  return contrastRatio(bgHex, "#FFFFFF") >= contrastRatio(bgHex, "#111114") ? "#FFFFFF" : "#111114";
+}
+
+/* ---------- pluralization & formatting helpers ---------- */
+function plural(n, one, many) { return n + " " + (n === 1 ? one : (many || one + "s")); }
+function fmtNum(n) { return Number(n).toLocaleString(); }
+function isLeapYear(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+function yearDays(y) { return isLeapYear(y) ? 366 : 365; }
+
+/* ---------- state & persistence ---------- */
+var state = { habits: [] }, storageOK = true, warnDismissed = false;
+try {
+  var raw = localStorage.getItem("hm1");
+  if (raw) {
+    var p = JSON.parse(raw);
+    if (p && Array.isArray(p.habits)) state = p;
+  }
+} catch (e) {}
+state = migrate(state);
+
+function migrate(s) {
+  if (!s || !Array.isArray(s.habits)) s = { habits: [] };
+  var n0 = Date.now(), mx = {};
+  s.habits.forEach(function (h) {
+    if (typeof h.o === "number" && (mx[h.month] || 0) < h.o) mx[h.month] = h.o;
+  });
+  s.habits.forEach(function (h) {
+    if (!h.id) h.id = uid();
+    if (!h.days || typeof h.days !== "object") h.days = {};
+    if (typeof h.t !== "number") h.t = n0;
+    if (typeof h.o !== "number") { mx[h.month] = (mx[h.month] || 0) + 1000; h.o = mx[h.month]; }
+    for (var k in h.days) {
+      var e = h.days[k];
+      if (!e || typeof e !== "object") { delete h.days[k]; continue; }
+      e.d = e.d ? 1 : 0;
+      e.n = typeof e.n === "string" ? e.n : "";
+      if (typeof e.t !== "number") e.t = n0;
+    }
+  });
+  s.v = 2;
+  if (!s.dev) s.dev = uid();
+  return s;
+}
+
+function validHabitFallback(h) {
+  return !!(h && typeof h === "object" &&
+    /^[a-z0-9]{1,40}$/i.test(h.id) &&
+    /^#[0-9a-f]{6}$/i.test(h.color) &&
+    /^\d{4}-\d{2}$/.test(h.month) &&
+    typeof h.name === "string" &&
+    h.days && typeof h.days === "object" && !Array.isArray(h.days));
+}
+function isValidHabit(h) {
+  return (window.hmSync && typeof window.hmSync.isValidHabit === "function")
+    ? window.hmSync.isValidHabit(h)
+    : validHabitFallback(h);
+}
+
+function live() { return state.habits.filter(function (h) { return !h.x; }); }
+function mh(key) { return live().filter(function (h) { return h.month === key; }).sort(function (a, b) { return a.o - b.o; }); }
+function nextO(key) { var m = 0; state.habits.forEach(function (h) { if (h.month === key && h.o > m) m = h.o; }); return m + 1000; }
+function save() {
+  try {
+    localStorage.setItem("hm1", JSON.stringify(state));
+    storageOK = true;
+  } catch (e) {
+    storageOK = false;
+    if (!warnDismissed && !$("sheet").innerHTML) showStorageWarning();
+  }
+}
+
+var user = "", view = "month", now = new Date(), vy = now.getFullYear(), vm = now.getMonth();
+var longFired = false, lpTimer = null, snapTheme = "light", activeNoteSheet = false, backupOpen = false;
+try {
+  if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) snapTheme = "dark";
+} catch (e) {}
+
+function pad(n) { return n < 10 ? "0" + n : "" + n; }
+function mk(y, m) { return y + "-" + pad(m + 1); }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function $(id) { return document.getElementById(id); }
+function toast(t) {
+  var e = $("toast");
+  e.textContent = t;
+  e.className = "show";
+  clearTimeout(toast.t);
+  toast.t = setTimeout(function () { e.className = ""; }, 2600);
+}
+function uid() { return "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function find(id) { return state.habits.filter(function (h) { return h.id === id; })[0]; }
+function dayKey(t) { return t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate()); }
+function todayKey() { return dayKey(new Date()); }
+function canEdit(dk, at) {
+  var t = at || new Date();
+  if (dk === dayKey(t)) return true;
+  return t.getHours() < 12 && dk === dayKey(new Date(t.getFullYear(), t.getMonth(), t.getDate() - 1));
+}
+function doneCount(h) { var n = 0; for (var k in h.days) if (h.days[k].d) n++; return n; }
+function nextKey(k) { var p = k.split("-"), y = +p[0], m = +p[1]; if (m === 12) { y++; m = 0; } return y + "-" + pad(m + 1); }
+function prevMonths(key) {
+  var seen = {};
+  live().forEach(function (h) { if (h.month < key) seen[h.month] = 1; });
+  return Object.keys(seen).sort().reverse();
+}
+function copyHabit(h, nk) {
+  var nm = h.name.toLowerCase();
+  if (live().some(function (x) { return x.month === nk && x.name.toLowerCase() === nm; })) return false;
+  var obj = { id: uid(), name: h.name, color: h.color, month: nk, o: nextO(nk), t: Date.now(), days: {} };
+  if (h.goal) obj.goal = h.goal;
+  state.habits.push(obj);
+  return true;
+}
+
+function stats(h, dim) {
+  var done = 0, best = 0, run = 0, i, d;
+  for (i = 1; i <= dim; i++) {
+    d = h.days[h.month + "-" + pad(i)];
+    if (d && d.d) { done++; run++; if (run > best) best = run; } else run = 0;
+  }
+  var cur = 0, start = 0, isNow = (vy === now.getFullYear() && vm === now.getMonth());
+  if (isNow) {
+    start = now.getDate();
+    var t = h.days[h.month + "-" + pad(start)];
+    if (!(t && t.d)) start--;
+  } else if (new Date(vy, vm, 1) < new Date(now.getFullYear(), now.getMonth(), 1)) {
+    start = dim;
+  }
+  for (i = start; i >= 1; i--) {
+    d = h.days[h.month + "-" + pad(i)];
+    if (d && d.d) cur++; else break;
+  }
+  return { done: done, cur: cur, best: best };
+}
+
+function yearBestStreak(row, year) {
+  var best = 0, run = 0, m, d, dim, h, e;
+  for (m = 0; m < 12; m++) {
+    h = row.m[m];
+    dim = new Date(year, m + 1, 0).getDate();
+    for (d = 1; d <= dim; d++) {
+      e = h && h.days[year + "-" + pad(m + 1) + "-" + pad(d)];
+      if (e && e.d) { run++; if (run > best) best = run; } else run = 0;
+    }
+  }
+  return best;
+}
+
+function collectYear(year, endMonth) {
+  var map = {}, ord = [];
+  live().forEach(function (h) {
+    var mi = +h.month.slice(5) - 1;
+    if (h.month.slice(0, 4) === "" + year && mi <= endMonth) {
+      var k = h.name.toLowerCase();
+      if (!map[k]) { map[k] = { k: k, n: h.name, c: h.color, m: {} }; ord.push(k); }
+      map[k].m[mi] = h;
+    }
+  });
+  return ord.map(function (k) { return map[k]; });
+}
+
+/* ---------- header & main rendering ---------- */
+function whoPillText(countLabel) {
+  var name = user || "Set name";
+  return name + "  ·  " + countLabel;
+}
+
+function render() {
+  var isYear = view === "year";
+  $("yr").textContent = isYear ? "Month View" : "Year View";
+  $("prev").setAttribute("aria-label", isYear ? "Previous year" : "Previous month");
+  $("next").setAttribute("aria-label", isYear ? "Next year" : "Next month");
+  $("fab").hidden = isYear;
+
+  if (isYear) {
+    $("hint").textContent = "Each tile shows a month of your chain. Tap any month to jump straight into its daily calendar.";
+    renderYear();
+    return;
+  }
+
+  $("hint").textContent = "Tap a day to add a link to your chain; a missed day breaks it. Press and hold a day, or tap its dot, to add a note.";
+  $("title").textContent = MN[vm] + " " + vy;
+  var key = mk(vy, vm), hs = mh(key);
+  $("who-pill").textContent = whoPillText(plural(hs.length, "habit"));
+  var dim = new Date(vy, vm + 1, 0).getDate(), first = new Date(vy, vm, 1).getDay(), out = "";
+
+  if (!hs.length) {
+    var pm = prevMonths(key);
+    var pmText = pm.length
+      ? "Carry over habits from " + MN[+pm[0].slice(5) - 1] + " or start a brand new one."
+      : "Start fresh by adding your first habit or copy from a previous month.";
+    out =
+      '<div class="empty-card">' +
+        '<div class="empty-ico">' + ICONS.calPlus + '</div>' +
+        '<h2>Fresh month, clean slate</h2>' +
+        '<p>No habits in ' + MN[vm] + ' ' + vy + ' yet. ' + pmText + '</p>' +
+        '<div class="empty-actions">' +
+          '<button class="btn-pri" type="button" data-cpv="1">' + ICONS.copy + ' Copy habits from previous month</button>' +
+          '<button class="btn-sec" type="button" data-addnew="1">' + ICONS.plus + ' Add new habit</button>' +
+        '</div>' +
+      '</div>';
+    $("list").innerHTML = out;
+    $("fab").hidden = true;
+    return;
+  }
+
+  var todayN = (vy === now.getFullYear() && vm === now.getMonth())
+    ? now.getDate()
+    : (new Date(vy, vm, 1) < new Date(now.getFullYear(), now.getMonth(), 1) ? 99 : 0);
+
+  hs.forEach(function (h) {
+    var s = stats(h, dim);
+    var ci = contrastInk(h.color);
+    var statsHtml = '<b>' + s.done + '</b>/' + dim + ' days · Streak <b>' + s.cur + '</b> · Best <b>' + s.best + '</b>' +
+      (h.goal ? ' · Goal <b>' + Math.min(s.done, h.goal) + '/' + h.goal + '</b>' : '');
+    var pgHtml = h.goal
+      ? '<div class="pg"><i style="width:' + Math.min(100, Math.round((s.done / h.goal) * 100)) + '%"></i></div>'
+      : '';
+    var cells = "";
+    "SMTWTFS".split("").forEach(function (w) { cells += '<div class="wd">' + w + '</div>'; });
+    for (var b = 0; b < first; b++) cells += '<div></div>';
+
+    var ls = function (n) {
+      if (n > todayN) return "future";
+      var p = h.days[key + "-" + pad(n - 1)], c = h.days[key + "-" + pad(n)];
+      return (p && p.d && c && c.d) ? "linked" : "broken";
+    };
+
+    for (var d = 1; d <= dim; d++) {
+      var dk = key + "-" + pad(d), e = h.days[dk], on = e && e.d, note = e && e.n;
+      var col = (first + d - 1) % 7, bar = "", rb = "";
+      var isToday = (vy === now.getFullYear() && vm === now.getMonth() && d === now.getDate());
+      var isFuture = d > todayN;
+      if (d > 1) bar = '<span class="lnk ' + ls(d) + (col === 0 ? " half" : "") + '"></span>';
+      if (col === 6 && d < dim) rb = '<span class="lnk r half ' + ls(d + 1) + '"></span>';
+      cells +=
+        '<div class="cell">' + bar + rb +
+          '<button type="button" class="day' + (on ? " on" : "") + (isToday ? " today" : "") + (isFuture ? " future" : "") + '"' +
+          ' data-h="' + h.id + '" data-d="' + dk + '" aria-pressed="' + (on ? "true" : "false") + '"' +
+          ' aria-label="' + MN[vm] + ' ' + d + (on ? ", done" : "") + (note ? ", has note" : "") + '">' +
+            d + (note ? '<span class="dot" data-note="1" aria-hidden="true"><i></i></span>' : '') +
+          '</button>' +
+        '</div>';
+    }
+
+    out +=
+      '<section class="card" style="--c:' + h.color + ';--ci:' + ci + '">' +
+        '<div class="ch">' +
+          '<div class="ch-meta">' +
+            '<h2>' + esc(h.name) + '</h2>' +
+            '<div class="stats">' + statsHtml + '</div>' +
+          '</div>' +
+          '<button type="button" class="more-btn" data-menu="' + h.id + '" aria-label="Options for ' + esc(h.name) + '">' + ICONS.more + '</button>' +
+        '</div>' +
+        pgHtml +
+        '<div class="grid">' + cells + '</div>' +
+      '</section>';
+  });
+
+  $("list").innerHTML = out;
+}
+
+function renderYear() {
+  $("title").textContent = vy + " Overview";
+  var rows = collectYear(vy, 11);
+  $("who-pill").textContent = whoPillText(plural(rows.length, "habit"));
+
+  if (!rows.length) {
+    $("list").innerHTML =
+      '<div class="empty-card">' +
+        '<div class="empty-ico neutral">' + ICONS.calPlus + '</div>' +
+        '<h2>Nothing tracked in ' + vy + ' yet</h2>' +
+        '<p>Add a habit in any month and your yearly chains, streaks, and totals will appear here.</p>' +
+        '<div class="empty-actions">' +
+          '<button class="btn-pri" type="button" data-addnew="1">' + ICONS.plus + ' Add first habit</button>' +
+          '<button class="btn-sec" type="button" data-go-today="1">Back to ' + MN[now.getMonth()] + ' ' + now.getFullYear() + '</button>' +
+        '</div>' +
+      '</div>';
+    return;
+  }
+
+  var yd = yearDays(vy), out = "";
+  rows.forEach(function (r) {
+    var tot = 0, tiles = "";
+    for (var m = 0; m < 12; m++) {
+      var h = r.m[m], dm = new Date(vy, m + 1, 0).getDate(), n = h ? doneCount(h) : 0;
+      tot += n;
+      var pctM = Math.min(100, Math.round((n / dm) * 100));
+      var isCur = (vy === now.getFullYear() && m === now.getMonth()) || (vy !== now.getFullYear() && m === vm);
+      tiles +=
+        '<button type="button" class="ym-tile' + (isCur ? " current" : "") + '" data-jump-m="' + m + '" aria-label="Open ' + MN[m] + ' ' + vy + ': ' + n + ' of ' + dm + ' days">' +
+          '<div class="ym-top"><span class="ym-name">' + MS[m] + '</span><span class="ym-val">' + n + '/' + dm + '</span></div>' +
+          '<div class="ym-bar"><i style="width:' + pctM + '%"></i></div>' +
+        '</button>';
+    }
+    var best = yearBestStreak(r, vy);
+    var pctY = Math.min(100, Math.round((tot / yd) * 100));
+    out +=
+      '<section class="card" style="--c:' + r.c + '">' +
+        '<div class="yr-head">' +
+          '<div class="ch-meta">' +
+            '<h2>' + esc(r.n) + '</h2>' +
+            '<div class="stats"><b>' + tot + '</b>/' + yd + ' ' + (yd === 1 ? "day" : "days") + ' · Best streak <b>' + best + '</b></div>' +
+          '</div>' +
+          '<span class="yr-pct">' + pctY + '%</span>' +
+        '</div>' +
+        '<div class="yg-grid">' + tiles + '</div>' +
+      '</section>';
+  });
+  $("list").innerHTML = out;
+}
+
+/* ---------- sheet helpers ---------- */
+function closeSheet() {
+  $("sheet").innerHTML = "";
+  activeNoteSheet = false;
+  backupOpen = false;
+}
+function bindClose() {
+  var c = $("cx");
+  if (c) c.onclick = closeSheet;
+  var ov = $("ov");
+  if (ov) ov.onclick = function (ev) { if (ev.target.id === "ov") closeSheet(); };
+}
+function refreshDay() {
+  var todayStr = new Date().toDateString();
+  if (todayStr !== now.toDateString()) {
+    now = new Date();
+    /* Never discard an open unsaved note sheet at midnight */
+    if (!activeNoteSheet) closeSheet();
+    render();
+  }
+}
+setInterval(refreshDay, 30000);
+document.addEventListener("visibilitychange", refreshDay);
+
+/* ---------- toggle & day notes ---------- */
+function setDay(h, dk, e) { e.t = Date.now(); h.days[dk] = e; }
+function toggle(id, dk) {
+  if (!canEdit(dk)) { viewLocked(id, dk); return; }
+  var h = find(id), e = h.days[dk] || { d: 0, n: "" };
+  e.d = e.d ? 0 : 1;
+  setDay(h, dk, e);
+  save();
+  render();
+}
+function formatLongDate(dk) {
+  var p = dk.split("-");
+  var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+  return WD[dt.getDay()] + ", " + MS[+p[1] - 1] + " " + (+p[2]) + ", " + p[0];
+}
+function formatShortDate(dk) {
+  var p = dk.split("-");
+  return MS[+p[1] - 1] + " " + (+p[2]);
+}
+
+function viewLocked(id, dk) {
+  if (dk > todayKey()) { toast("That day hasn’t come yet."); return; }
+  var h = find(id), e = h.days[dk] || { d: 0, n: "" };
+  var ci = contrastInk(h.color);
+  activeNoteSheet = false;
+  $("sheet").innerHTML =
+    '<div class="ov" id="ov"><div class="sheet" style="--c:' + h.color + ';--ci:' + ci + '">' +
+      '<div class="grab" aria-hidden="true"></div>' +
+      '<div class="sh-head">' +
+        '<div>' +
+          '<div class="sh-kicker"><span class="hdot" style="background:' + h.color + '"></span>' + esc(h.name) + '</div>' +
+          '<h3>' + formatLongDate(dk) + '</h3>' +
+        '</div>' +
+        '<button type="button" class="sh-close" id="cx" aria-label="Close">' + ICONS.close + '</button>' +
+      '</div>' +
+      '<div class="status-box info" style="margin-bottom:12px">' + ICONS.lock + '<span>View only · You can only edit today, or yesterday until noon.</span></div>' +
+      '<div class="note-toggle locked">' +
+        '<span class="note-toggle-left"><span class="chk-circle' + (e.d ? " on" : "") + '">' + (e.d ? ICONS.check : "") + '</span>' + (e.d ? "Completed on " : "Not completed on ") + formatShortDate(dk) + '</span>' +
+        '<span class="note-toggle-right">Locked</span>' +
+      '</div>' +
+      '<label class="fld-lbl">Day note</label>' +
+      '<div class="note-readonly' + (e.n ? "" : " empty") + '">' + (e.n ? esc(e.n) : "No note saved for this day.") + '</div>' +
+      '<div class="sh-actions"><button type="button" class="btn-sec" id="cx2">Close</button></div>' +
+    '</div></div>';
   bindClose();
-  function pick(){var ids=[].map.call(document.querySelectorAll("#sel input:checked"),function(c){return c.dataset.s});return hs.filter(function(h){return ids.indexOf(h.id)>=0})}
-  function make(th){snapTheme=th;$("thl").className=th==="light"?"pri":"txt";$("thd").className=th==="dark"?"pri":"txt";
-    snapCanvas(th,pick(),key).then(function(cv){cv.toBlob(function(b){if(!b)return;blob=b;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$("sp").src=url},"image/png")})}
-  $("thl").onclick=function(){make("light")};$("thd").onclick=function(){make("dark")};
-  $("shr").onclick=function(){if(!blob)return;var f=new File([blob],fname,{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:MN[vm]+" "+vy+" habits"}).catch(function(){});
-    else toast("Sharing isn’t supported here. Use Download.")};
-  $("dl").onclick=function(){if(!blob)return;var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();toast("Download started")};
-  [].forEach.call(document.querySelectorAll("#sel input"),function(c){c.onchange=function(){make(snapTheme)}});
-  make(snapTheme)}
-function pal(th){return th==="dark"?{bg:"#0e1418",ink:"#e8eef2",mute:"#92a0ab",trk:"#26323a"}:{bg:"#f4f6f8",ink:"#14202b",mute:"#66737f",trk:"#dde3e8"}}
-function yearCanvas(th,rows,end){
-  var P=pal(th),ld=(document.fonts&&document.fonts.load)?document.fonts.load('800 40px "Bricolage Grotesque"').catch(function(){}):Promise.resolve();
-  return ld.then(function(){
-    var cv=document.createElement("canvas");cv.width=cv.height=1080;var x=cv.getContext("2d"),F='"Bricolage Grotesque",system-ui,sans-serif',tot=0,k=end+1,w=(920-(k-1)*8)/k;
-    var cnt=rows.map(function(r){var t=0;for(var m=0;m<=end;m++)if(r.m[m])t+=doneCount(r.m[m]);tot+=t;return t});
-    x.fillStyle=P.bg;x.fillRect(0,0,1080,1080);x.textBaseline="alphabetic";x.textAlign="left";
-    x.fillStyle=P.ink;x.font='800 76px '+F;x.fillText(vy+" overview",80,135);
-    x.fillStyle=P.mute;x.font='600 32px '+F;x.fillText(MN[0]+(end?" to "+MN[end]:"")+" · "+(rows.length?tot+" days ticked across "+rows.length+(rows.length===1?" habit":" habits"):"No habits selected"),80,190);
-    x.font='600 22px '+F;x.textAlign="center";
-    for(var m=0;m<=end;m++)x.fillText(MN[m].slice(0,3),80+m*(w+8)+w/2,238);
-    x.textAlign="left";
-    var top=262,n=Math.max(rows.length,1),bh=Math.min(130,(990-top)/n),sc=Math.max(.55,bh/130);
-    rows.forEach(function(r,i){var y=top+i*bh;
-      x.fillStyle=r.c;x.beginPath();x.arc(92,y+30*sc-8*sc,10*sc+2,0,7);x.fill();
-      x.fillStyle=P.ink;x.font='800 '+Math.round(36*sc)+'px '+F;
-      var t=r.n,cut=false;while(x.measureText(t).width>520&&t.length>1){t=t.slice(0,-1);cut=true}
-      x.fillText(cut?t+"…":t,116,y+30*sc);
-      x.fillStyle=P.mute;x.font='600 '+Math.round(28*sc)+'px '+F;x.textAlign="right";x.fillText(cnt[i]+" days",1000,y+30*sc);x.textAlign="left";
-      for(var m=0;m<=end;m++){var h=r.m[m],dm=new Date(vy,m+1,0).getDate(),nn=h?doneCount(h):0,fr=Math.min(1,nn/dm),cx=80+m*(w+8),cy=y+46*sc,ch=52*sc;
-        x.fillStyle=P.trk;rr(x,cx,cy,w,ch,10);
-        if(nn>0){x.globalAlpha=.2+.8*fr;x.fillStyle=r.c;rr(x,cx,cy,w,ch,10);x.globalAlpha=1}
-        if(h){x.fillStyle=fr>.55?"#fff":P.ink;x.font='700 '+Math.round(24*sc)+'px '+F;x.textAlign="center";x.fillText(nn,cx+w/2,cy+ch*.66);x.textAlign="left"}}
-    });
-    brandFoot(x,P,F);
-    return cv})}
-function openYearSnap(){
-  var end=vm,blob=null,url=null,rows=[],fname="";
-  var opts=MN.map(function(m,i){return'<option value="'+i+'"'+(i===end?' selected':'')+'>'+m+'</option>'}).join("");
-  $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>Year snapshot</h3><p>Choose the last month to include, a look, and the habits.</p><select id="yend" aria-label="Last month to include">'+opts+'</select><div class="row" style="margin:10px 0"><button class="txt" id="thl">Light</button><button class="txt" id="thd">Dark</button></div><p style="margin:0 0 6px"><b>Habits to include</b></p><div id="sel" style="margin:0 0 10px"></div><img id="sp" alt="Year snapshot preview" style="width:100%;aspect-ratio:1;border-radius:12px;display:block;background:var(--empty)"><div class="row"><button class="pri" id="shr">Share</button><button class="txt" id="dl">Download</button><button class="txt" id="cx">Close</button></div></div></div>';
+  $("cx2").onclick = closeSheet;
+}
+
+function openNote(id, dk) {
+  if (!canEdit(dk)) { viewLocked(id, dk); return; }
+  var h = find(id), e = h.days[dk] || { d: 0, n: "" }, done = !!e.d;
+  var ci = contrastInk(h.color);
+  activeNoteSheet = true;
+  $("sheet").innerHTML =
+    '<div class="ov" id="ov"><div class="sheet" style="--c:' + h.color + ';--ci:' + ci + '">' +
+      '<div class="grab" aria-hidden="true"></div>' +
+      '<div class="sh-head">' +
+        '<div>' +
+          '<div class="sh-kicker"><span class="hdot" style="background:' + h.color + '"></span>' + esc(h.name) + '</div>' +
+          '<h3>' + formatLongDate(dk) + '</h3>' +
+        '</div>' +
+        '<button type="button" class="sh-close" id="cx" aria-label="Close">' + ICONS.close + '</button>' +
+      '</div>' +
+      '<button type="button" class="note-toggle" id="nt-tog" aria-pressed="' + (done ? "true" : "false") + '">' +
+        '<span class="note-toggle-left"><span class="chk-circle' + (done ? " on" : "") + '" id="nt-chk">' + (done ? ICONS.check : "") + '</span><span id="nt-lbl">' + (done ? "Completed on " : "Not completed on ") + formatShortDate(dk) + '</span></span>' +
+        '<span class="note-toggle-right">Tap to toggle</span>' +
+      '</button>' +
+      '<label class="fld-lbl" for="nt">Day note</label>' +
+      '<textarea id="nt" class="ta" placeholder="e.g. Finished chapter 4 before bed — 18 pages total.">' + esc(e.n || "") + '</textarea>' +
+      '<div class="sh-actions">' +
+        '<button type="button" class="btn-sec" id="cx2">Cancel</button>' +
+        '<button type="button" class="btn-pri" id="sv">Save note</button>' +
+      '</div>' +
+    '</div></div>';
   bindClose();
-  function collect(){var map={},ord=[];live().forEach(function(h){var mi=+h.month.slice(5)-1;if(h.month.slice(0,4)===""+vy&&mi<=end){var k=h.name.toLowerCase();if(!map[k]){map[k]={k:k,n:h.name,c:h.color,m:{}};ord.push(k)}map[k].m[mi]=h}});return ord.map(function(k){return map[k]})}
-  function pick(){var ids=[].map.call(document.querySelectorAll("#sel input:checked"),function(c){return c.dataset.s});return rows.filter(function(r){return ids.indexOf(r.k)>=0})}
-  function make(th){snapTheme=th;$("thl").className=th==="light"?"pri":"txt";$("thd").className=th==="dark"?"pri":"txt";
-    fname="habits-"+vy+"-january-to-"+MN[end].toLowerCase()+".png";
-    yearCanvas(th,pick(),end).then(function(cv){cv.toBlob(function(b){if(!b)return;blob=b;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$("sp").src=url},"image/png")})}
-  function list(){rows=collect();$("sel").innerHTML=rows.map(function(r){return'<label class="chk" style="margin:0 0 8px"><input type="checkbox" data-s="'+esc(r.k)+'" checked><span style="color:'+r.c+'">●</span><span>'+esc(r.n)+'</span></label>'}).join("")||'<p>No habits recorded for these months yet.</p>';
-    [].forEach.call(document.querySelectorAll("#sel input"),function(c){c.onchange=function(){make(snapTheme)}})}
-  $("yend").onchange=function(){end=+this.value;list();make(snapTheme)};
-  $("thl").onclick=function(){make("light")};$("thd").onclick=function(){make("dark")};
-  $("shr").onclick=function(){if(!blob)return;var f=new File([blob],fname,{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:vy+" habits overview"}).catch(function(){});
-    else toast("Sharing isn’t supported here. Use Download.")};
-  $("dl").onclick=function(){if(!blob)return;var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();toast("Download started")};
-  list();make(snapTheme)}
-function renderYear(){
-  $("title").innerHTML=vy+"<small>overview</small>";var rows={},order=[],out="";
-  live().forEach(function(h){if(h.month.slice(0,4)===""+vy){var k=h.name.toLowerCase();if(!rows[k]){rows[k]={n:h.name,c:h.color,m:{}};order.push(k)}rows[k].m[+h.month.slice(5)-1]=h}});
-  $("count").textContent=order.length+(order.length===1?" habit":" habits")+" this year";
-  if(!order.length)out='<div class="empty">No habits recorded in '+vy+' yet.</div>';
-  var lab="JFMAMJJASOND".split("").map(function(x){return"<span>"+x+"</span>"}).join("");
-  order.forEach(function(k){var r=rows[k],tot=0,cells="";
-    for(var m=0;m<12;m++){var h=r.m[m],dm=new Date(vy,m+1,0).getDate(),n=h?doneCount(h):0;tot+=n;
-      cells+='<div class="ym" style="--o:'+(h?(.2+.8*Math.min(1,n/dm)).toFixed(2):.08)+'"><b>'+(h?n:"")+'</b></div>'}
-    out+='<section class="card" style="--c:'+r.c+'"><div class="ch"><h2>'+esc(r.n)+'</h2><span class="mute">'+tot+' days</span></div><div class="yg" style="margin-top:8px">'+cells+'</div><div class="yl">'+lab+'</div></section>'});
-    $("list").innerHTML=out}
-function shift(n){if(view==="year"){vy+=n}else{vm+=n;if(vm>11){vm=0;vy++}if(vm<0){vm=11;vy--}}menuId=null;delArm=null;render()}
-$("prev").onclick=function(){shift(-1)};$("next").onclick=function(){shift(1)};
-$("bk").onclick=openBackupMenu;$("snap").onclick=function(){if(view==="year")openYearSnap();else openSnap()};$("hp").onclick=function(){openHelp()};
-$("yr").onclick=function(){view=view==="year"?"month":"year";$("yr").textContent=view==="year"?"Month":"Year";menuId=null;render()};
-COLORS.forEach(function(c,i){var b=document.createElement("button");b.className="sw"+(i===0?" sel":"");b.style.setProperty("--c",c);b.setAttribute("aria-label","Colour "+(i+1));b.onclick=function(){newColor=i;[].forEach.call($("sws").children,function(x,j){x.className="sw"+(j===i?" sel":"")})};$("sws").appendChild(b)});
-function addHabit(){var v=$("nm").value.trim();if(!v){toast("Type a habit name first");return}
-  state.habits.push({id:uid(),name:v,color:COLORS[newColor],month:mk(vy,vm),o:nextO(mk(vy,vm)),t:Date.now(),days:{}});var g=parseInt($("ng").value,10);if(g>0)state.habits[state.habits.length-1].goal=Math.min(g,31);$("nm").value=$("ng").value="";sheetAdd(false);save();render()}
-function sheetAdd(on,first){$("addsec").classList.toggle("open",on);$("bd").className=on?"open":"";$("addh").textContent=first?"Step 3 of 3 · Add your first habit":"Add new habit"}
-$("fab").onclick=function(){sheetAdd(true)};$("addx").onclick=$("bd").onclick=function(){sheetAdd(false)};
-$("addbtn").onclick=addHabit;$("nm").onkeydown=function(e){if(e.key==="Enter")addHabit()};
-var L=$("list");
-L.addEventListener("pointerdown",function(e){var d=e.target.closest(".day");if(!d||e.target.closest(".dot"))return;longFired=false;clearTimeout(timer);timer=setTimeout(function(){longFired=true;openNote(d.dataset.h,d.dataset.d)},500)});
-["pointerup","pointerleave","pointercancel","pointermove"].forEach(function(ev){L.addEventListener(ev,function(){clearTimeout(timer)})});
-L.addEventListener("contextmenu",function(e){if(e.target.closest(".day"))e.preventDefault()});
-L.addEventListener("click",function(e){
-  var t=e.target,d=t.closest(".day");
-  if(d){if(longFired){longFired=false;return}
-    if(t.closest(".dot")){openNote(d.dataset.h,d.dataset.d);return}
-    toggle(d.dataset.h,d.dataset.d);return}
-  var m=t.closest("[data-menu]");if(m){menuId=menuId===m.dataset.menu?null:m.dataset.menu;delArm=null;render();return}
-  var r=t.closest("[data-rename]");if(r){var v=$("rn").value.trim(),hh=find(r.dataset.rename),g=parseInt($("gl").value,10);if(v){hh.name=v;if(g>0)hh.goal=Math.min(g,31);else delete hh.goal;hh.t=Date.now();menuId=null;save();render()}return}
-  var u=t.closest("[data-up],[data-dn]");if(u){move(u.dataset.up||u.dataset.dn,u.dataset.up?-1:1);return}
-  var nx=t.closest("[data-next]");if(nx){var h2=find(nx.dataset.next),nk=nextKey(h2.month),pp=nk.split("-");toast(copyHabit(h2,nk)?"Added to "+MN[+pp[1]-1]+" "+pp[0]:"Already in "+MN[+pp[1]-1]);save();return}
-  if(t.closest("[data-cpv]")){openCopyPrev();return}
-  var x=t.closest("[data-del]");if(x){if(delArm===x.dataset.del){var dh=find(delArm);if(dh){dh.x=1;dh.t=Date.now()}delArm=null;menuId=null;save();render();toast("Habit deleted")}else{delArm=x.dataset.del;render()}}
+  $("cx2").onclick = closeSheet;
+  $("nt-tog").onclick = function () {
+    done = !done;
+    this.setAttribute("aria-pressed", done ? "true" : "false");
+    $("nt-chk").className = "chk-circle" + (done ? " on" : "");
+    $("nt-chk").innerHTML = done ? ICONS.check : "";
+    $("nt-lbl").textContent = (done ? "Completed on " : "Not completed on ") + formatShortDate(dk);
+  };
+  $("sv").onclick = function () {
+    setDay(h, dk, { d: done ? 1 : 0, n: $("nt").value.trim() });
+    save();
+    closeSheet();
+    render();
+    toast("Note saved");
+  };
+}
+
+/* ---------- Add New Habit Bottom Sheet ---------- */
+function openAddHabit() {
+  var selColor = 0, noGoal = true, lastGoal = "";
+  var swHtml = COLORS.map(function (c, i) {
+    return '<button type="button" class="sw' + (i === 0 ? " sel" : "") + '" data-i="' + i + '" style="--c:' + c + '" aria-label="Colour ' + (i + 1) + '"></button>';
+  }).join("");
+
+  $("sheet").innerHTML =
+    '<div class="ov" id="ov"><div class="sheet">' +
+      '<div class="grab" aria-hidden="true"></div>' +
+      '<div class="sh-head">' +
+        '<div><div class="sh-kicker">' + MN[vm] + ' ' + vy + '</div><h3>Add new habit</h3></div>' +
+        '<button type="button" class="sh-close" id="cx" aria-label="Close">' + ICONS.close + '</button>' +
+      '</div>' +
+      '<label class="fld-lbl" for="nm">Habit name</label>' +
+      '<input id="nm" class="inp" maxlength="40" placeholder="e.g. Read 10 pages" style="margin-bottom:14px">' +
+      '<label class="fld-lbl">Habit colour</label>' +
+      '<div class="sw-row" id="sws">' + swHtml + '</div>' +
+      '<div class="goal-box">' +
+        '<div class="goal-left">' +
+          '<div class="goal-title-row"><b>Monthly goal</b><button type="button" class="toggle-pill" id="ng-tog" aria-pressed="true">No goal</button></div>' +
+          '<div class="goal-sub">Target days in ' + MN[vm] + ' (optional)</div>' +
+        '</div>' +
+        '<div class="stepper" id="ng-step">' +
+          '<button type="button" class="step-btn" id="ng-min" aria-label="Decrease goal">−</button>' +
+          '<input id="ng" class="step-val" type="number" inputmode="numeric" min="1" max="31" placeholder="—" aria-label="Monthly goal">' +
+          '<button type="button" class="step-btn" id="ng-plus" aria-label="Increase goal">+</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="sh-actions">' +
+        '<button type="button" class="btn-sec" id="cx2">Cancel</button>' +
+        '<button type="button" class="btn-pri" id="addbtn">Add habit</button>' +
+      '</div>' +
+    '</div></div>';
+  bindClose();
+  $("cx2").onclick = closeSheet;
+  setTimeout(function () { if ($("nm")) $("nm").focus(); }, 60);
+
+  function setNoGoal(flag) {
+    noGoal = flag;
+    $("ng-tog").setAttribute("aria-pressed", flag ? "true" : "false");
+    if (flag) {
+      if ($("ng").value) lastGoal = $("ng").value;
+      $("ng").value = "";
+      $("ng-step").classList.add("dim");
+    } else {
+      $("ng-step").classList.remove("dim");
+    }
+  }
+  function bump(delta) {
+    var cur = parseInt($("ng").value, 10);
+    if (isNaN(cur)) cur = delta > 0 ? 1 : 25;
+    else cur = Math.min(31, Math.max(1, cur + delta));
+    $("ng").value = String(cur);
+    lastGoal = String(cur);
+    setNoGoal(false);
+  }
+  $("ng-step").classList.add("dim");
+  $("ng-tog").onclick = function () {
+    if (noGoal) {
+      var restore = lastGoal || "25";
+      $("ng").value = restore;
+      setNoGoal(false);
+    } else setNoGoal(true);
+  };
+  $("ng-min").onclick = function () { bump(-1); };
+  $("ng-plus").onclick = function () { bump(1); };
+  $("ng").oninput = function () {
+    var v = parseInt(this.value, 10);
+    if (!isNaN(v) && v > 0) { lastGoal = String(Math.min(31, v)); setNoGoal(false); }
+    else if (!this.value.trim()) setNoGoal(true);
+  };
+  $("sws").onclick = function (ev) {
+    var b = ev.target.closest(".sw");
+    if (!b) return;
+    selColor = +b.dataset.i;
+    [].forEach.call($("sws").children, function (x, j) { x.className = "sw" + (j === selColor ? " sel" : ""); });
+  };
+  function submit() {
+    var v = $("nm").value.trim();
+    if (!v) { $("nm").classList.add("err"); $("nm").focus(); toast("Type a habit name first"); return; }
+    var g = parseInt($("ng").value, 10);
+    var obj = { id: uid(), name: v, color: COLORS[selColor], month: mk(vy, vm), o: nextO(mk(vy, vm)), t: Date.now(), days: {} };
+    if (!noGoal && g > 0) obj.goal = Math.min(31, g);
+    state.habits.push(obj);
+    save();
+    closeSheet();
+    render();
+    toast("Habit added");
+  }
+  $("addbtn").onclick = submit;
+  $("nm").onkeydown = function (ev) { if (ev.key === "Enter") submit(); };
+}
+
+/* ---------- Habit Options Bottom Sheet ---------- */
+function openHabitOptions(id) {
+  var h = find(id);
+  if (!h) return;
+  var L = mh(h.month), idx = L.map(function (x) { return x.id; }).indexOf(id);
+  var nk = nextKey(h.month), np = nk.split("-"), nextShort = MS[+np[1] - 1] + " " + np[0], nextFull = MN[+np[1] - 1] + " " + np[0];
+  var goalLabel = h.goal ? plural(h.goal, "day") : "No goal";
+  var deleteArmed = false, noGoal = !h.goal, draftGoal = h.goal || 25;
+
+  $("sheet").innerHTML =
+    '<div class="ov" id="ov"><div class="sheet">' +
+      '<div class="grab" aria-hidden="true"></div>' +
+      '<div class="sh-head">' +
+        '<div>' +
+          '<div class="sh-kicker"><span class="hdot" style="background:' + h.color + '"></span><span id="ho-kicker">' + (h.goal ? "Goal: " + plural(h.goal, "day") : "No goal") + ' · ' + MN[vm] + ' ' + vy + '</span></div>' +
+          '<h3 id="ho-title">' + esc(h.name) + '</h3>' +
+        '</div>' +
+        '<button type="button" class="sh-close" id="cx" aria-label="Close">' + ICONS.close + '</button>' +
+      '</div>' +
+      '<div class="sh-stack">' +
+        '<button type="button" class="opt-row" id="ho-ren-t"><span class="opt-left">' + ICONS.edit + 'Rename habit</span>' + ICONS.chevR + '</button>' +
+        '<div class="opt-panel" id="ho-ren-p" hidden>' +
+          '<div class="opt-panel-row"><input id="ho-ren-in" class="inp" maxlength="40" value="' + esc(h.name) + '" aria-label="Habit name"><button type="button" class="btn-pri btn-sm" id="ho-ren-sv" style="min-height:44px;padding:0 18px">Save</button></div>' +
+        '</div>' +
+        '<button type="button" class="opt-row" id="ho-gl-t"><span class="opt-left">' + ICONS.flag + 'Set monthly goal</span><span class="opt-right" id="ho-gl-badge">' + goalLabel + '</span></button>' +
+        '<div class="opt-panel" id="ho-gl-p" hidden>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+            '<button type="button" class="toggle-pill" id="ho-ng-tog" aria-pressed="' + (noGoal ? "true" : "false") + '">No goal</button>' +
+            '<div class="stepper' + (noGoal ? " dim" : "") + '" id="ho-step">' +
+              '<button type="button" class="step-btn" id="ho-min" aria-label="Decrease goal">−</button>' +
+              '<input id="ho-gl-in" class="step-val" type="number" inputmode="numeric" min="1" max="31" placeholder="—" value="' + (h.goal || "") + '" aria-label="Monthly goal">' +
+              '<button type="button" class="step-btn" id="ho-plus" aria-label="Increase goal">+</button>' +
+            '</div>' +
+            '<button type="button" class="btn-pri btn-sm" id="ho-gl-sv" style="min-height:38px;padding:0 16px">Save</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="opt-split">' +
+          '<button type="button" class="opt-row" id="ho-up"' + (idx <= 0 ? " disabled" : "") + '><span class="opt-left">' + ICONS.up + 'Move up</span></button>' +
+          '<button type="button" class="opt-row" id="ho-dn"' + (idx >= L.length - 1 ? " disabled" : "") + '><span class="opt-left">' + ICONS.down + 'Move down</span></button>' +
+        '</div>' +
+        '<button type="button" class="opt-row" id="ho-next"><span class="opt-left">' + ICONS.sendNext + 'Send to next month</span><span class="opt-right">' + nextShort + '</span></button>' +
+        '<div id="ho-status" hidden></div>' +
+        '<button type="button" class="btn-del" id="ho-del" style="margin-top:6px">' + ICONS.trash + '<span id="ho-del-lbl">Delete habit</span></button>' +
+      '</div>' +
+    '</div></div>';
+  bindClose();
+
+  function refreshMeta() {
+    var gl = h.goal ? plural(h.goal, "day") : "No goal";
+    $("ho-title").textContent = h.name;
+    $("ho-gl-badge").textContent = gl;
+    $("ho-kicker").textContent = (h.goal ? "Goal: " + gl : "No goal") + " · " + MN[vm] + " " + vy;
+  }
+
+  $("ho-ren-t").onclick = function () {
+    var p = $("ho-ren-p");
+    p.hidden = !p.hidden;
+    if (!p.hidden) setTimeout(function () { $("ho-ren-in").focus(); $("ho-ren-in").select(); }, 30);
+  };
+  function saveRename() {
+    var v = $("ho-ren-in").value.trim();
+    if (!v) { toast("Type a habit name first"); return; }
+    h.name = v;
+    h.t = Date.now();
+    save();
+    render();
+    refreshMeta();
+    $("ho-ren-p").hidden = true;
+    toast("Habit renamed");
+  }
+  $("ho-ren-sv").onclick = saveRename;
+  $("ho-ren-in").onkeydown = function (ev) { if (ev.key === "Enter") saveRename(); };
+
+  $("ho-gl-t").onclick = function () { $("ho-gl-p").hidden = !$("ho-gl-p").hidden; };
+  function setNoGoal(flag) {
+    noGoal = flag;
+    $("ho-ng-tog").setAttribute("aria-pressed", flag ? "true" : "false");
+    $("ho-step").classList.toggle("dim", flag);
+    if (flag) $("ho-gl-in").value = "";
+    else $("ho-gl-in").value = String(draftGoal);
+  }
+  $("ho-ng-tog").onclick = function () { setNoGoal(!noGoal); };
+  $("ho-min").onclick = function () { draftGoal = Math.max(1, draftGoal - 1); setNoGoal(false); };
+  $("ho-plus").onclick = function () { draftGoal = Math.min(31, draftGoal + 1); setNoGoal(false); };
+  $("ho-gl-in").oninput = function () {
+    var v = parseInt(this.value, 10);
+    if (!isNaN(v) && v > 0) { draftGoal = Math.min(31, v); noGoal = false; $("ho-ng-tog").setAttribute("aria-pressed", "false"); $("ho-step").classList.remove("dim"); }
+    else if (!this.value.trim()) { noGoal = true; $("ho-ng-tog").setAttribute("aria-pressed", "true"); $("ho-step").classList.add("dim"); }
+  };
+  $("ho-gl-sv").onclick = function () {
+    var v = parseInt($("ho-gl-in").value, 10);
+    if (noGoal || isNaN(v) || v <= 0) delete h.goal;
+    else h.goal = Math.min(31, v);
+    h.t = Date.now();
+    save();
+    render();
+    refreshMeta();
+    $("ho-gl-p").hidden = true;
+    toast("Goal updated");
+  };
+
+  $("ho-up").onclick = function () { move(id, -1); openHabitOptions(id); };
+  $("ho-dn").onclick = function () { move(id, 1); openHabitOptions(id); };
+  $("ho-next").onclick = function () {
+    var copied = copyHabit(h, nk);
+    if (copied) save();
+    var st = $("ho-status");
+    st.hidden = false;
+    st.className = "status-box " + (copied ? "ok" : "info");
+    st.innerHTML = (copied ? ICONS.okCircle : ICONS.info) + '<span>' + (copied ? 'Copied “' + esc(h.name) + '” to ' + nextFull + '.' : 'Already added in ' + nextFull + '.') + '</span>';
+    if (!st.innerHTML || st.innerHTML.indexOf("undefined") >= 0) {
+      st.innerHTML = ICONS.okCircle + '<span>' + (copied ? 'Copied to ' + nextFull + '.' : 'Already added in ' + nextFull + '.') + '</span>';
+    }
+  };
+  $("ho-del").onclick = function () {
+    if (!deleteArmed) {
+      deleteArmed = true;
+      this.classList.add("armed");
+      $("ho-del-lbl").textContent = "Tap again to confirm delete";
+      return;
+    }
+    h.x = 1;
+    h.t = Date.now();
+    save();
+    closeSheet();
+    render();
+    toast("Habit deleted");
+  };
+}
+
+function move(id, dir) {
+  var h = find(id), L = mh(h.month), p = L.map(function (x) { return x.id; }).indexOf(id), q = p + dir;
+  if (q < 0 || q >= L.length) return;
+  var a = L[p], b = L[q], t = a.o, n = Date.now();
+  a.o = b.o; b.o = t; a.t = n; b.t = n;
+  save();
+  render();
+}
+
+/* ---------- Copy from Previous Month Sheet (+ Empty State) ---------- */
+function openCopyPrev(sel) {
+  var key = mk(vy, vm), pm = prevMonths(key);
+  if (!pm.length) {
+    $("sheet").innerHTML =
+      '<div class="ov" id="ov"><div class="sheet">' +
+        '<div class="grab" aria-hidden="true"></div>' +
+        '<div class="sh-head">' +
+          '<div><h3>Copy from previous month</h3><p class="sh-sub">Carry habits from an earlier month into ' + MN[vm] + ' ' + vy + '.</p></div>' +
+          '<button type="button" class="sh-close" id="cx" aria-label="Close">' + ICONS.close + '</button>' +
+        '</div>' +
+        '<div class="inner-empty">' +
+          '<div class="empty-ico neutral">' + ICONS.history + '</div>' +
+          '<h4>No previous habits found</h4>' +
+          '<p>You don’t have any earlier months with habits to copy from yet. Start fresh by adding a habit for ' + MN[vm] + ' ' + vy + '.</p>' +
+        '</div>' +
+        '<div class="sh-actions">' +
+          '<button type="button" class="btn-sec" id="cx2">Cancel</button>' +
+          '<button type="button" class="btn-pri" id="cp-add">' + ICONS.plus + ' Add habit</button>' +
+        '</div>' +
+      '</div></div>';
+    bindClose();
+    $("cx2").onclick = closeSheet;
+    $("cp-add").onclick = openAddHabit;
+    return;
+  }
+
+  sel = (sel && pm.indexOf(sel) >= 0) ? sel : pm[0];
+  var sp = sel.split("-"), selTitle = MN[+sp[1] - 1] + " " + sp[0], selShort = MS[+sp[1] - 1];
+  var curNames = mh(key).map(function (h) { return h.name.toLowerCase(); });
+  var srcHabits = mh(sel);
+  var opts = pm.map(function (k) {
+    var pp = k.split("-"), cnt = mh(k).length;
+    return '<option value="' + k + '"' + (k === sel ? " selected" : "") + '>' + MN[+pp[1] - 1] + ' ' + pp[0] + ' · ' + plural(cnt, "habit") + '</option>';
+  }).join("");
+
+  var rowsHtml = srcHabits.map(function (h) {
+    var dup = curNames.indexOf(h.name.toLowerCase()) >= 0;
+    var dCnt = doneCount(h);
+    var sub = (h.goal ? "Goal: " + plural(h.goal, "day") + " · " : "") + dCnt + " done in " + selShort;
+    return '<label class="pick-row' + (dup ? " disabled" : "") + '">' +
+      '<input type="checkbox" data-id="' + h.id + '"' + (dup ? " disabled" : " checked") + '>' +
+      '<span class="hdot" style="background:' + h.color + '"></span>' +
+      '<span class="pick-info">' +
+        '<span class="pick-title">' + esc(h.name) + (dup ? ' <span class="tag-added">Already added</span>' : '') + '</span>' +
+        '<span class="pick-sub">' + sub + '</span>' +
+      '</span>' +
+      '<span class="cbox">' + ICONS.check + '</span>' +
+    '</label>';
+  }).join("");
+
+  $("sheet").innerHTML =
+    '<div class="ov" id="ov"><div class="sheet">' +
+      '<div class="grab" aria-hidden="true"></div>' +
+      '<div class="sh-head">' +
+        '<div><h3>Copy from ' + selTitle + '</h3><p class="sh-sub">Pick a previous month and choose habits to carry into ' + MN[vm] + ' ' + vy + '.</p></div>' +
+        '<button type="button" class="sh-close" id="cx" aria-label="Close">' + ICONS.close + '</button>' +
+      '</div>' +
+      '<label class="fld-lbl" for="pmsel">Copy from month</label>' +
+      '<select id="pmsel" class="sel">' + opts + '</select>' +
+      '<div class="list-meta">' +
+        '<span id="cp-meta"></span>' +
+        '<div class="list-links"><button type="button" class="link-btn" id="cp-all">Select all</button><button type="button" class="link-btn mute" id="cp-clr">Clear</button></div>' +
+      '</div>' +
+      '<div class="pick-list" id="cp-list">' + rowsHtml + '</div>' +
+      '<div class="sh-actions">' +
+        '<button type="button" class="btn-sec" id="cx2">Cancel</button>' +
+        '<button type="button" class="btn-pri" id="cpgo"></button>' +
+      '</div>' +
+    '</div></div>';
+  bindClose();
+  $("cx2").onclick = closeSheet;
+
+  function updateCount() {
+    var avail = [].slice.call(document.querySelectorAll("#cp-list input:not(:disabled)"));
+    var checked = avail.filter(function (c) { return c.checked; }).length;
+    $("cp-meta").textContent = checked + " of " + avail.length + " available selected";
+    $("cpgo").textContent = checked ? "Copy · " + plural(checked, "habit") : "Select habits";
+    $("cpgo").disabled = checked === 0;
+  }
+  updateCount();
+  $("pmsel").onchange = function () { openCopyPrev(this.value); };
+  $("cp-list").onchange = updateCount;
+  $("cp-all").onclick = function () { [].forEach.call(document.querySelectorAll("#cp-list input:not(:disabled)"), function (c) { c.checked = true; }); updateCount(); };
+  $("cp-clr").onclick = function () { [].forEach.call(document.querySelectorAll("#cp-list input:not(:disabled)"), function (c) { c.checked = false; }); updateCount(); };
+  $("cpgo").onclick = function () {
+    var n = 0;
+    [].forEach.call(document.querySelectorAll("#cp-list input:checked"), function (c) { if (copyHabit(find(c.dataset.id), key)) n++; });
+    save();
+    closeSheet();
+    render();
+    toast(n ? plural(n, "habit") + " copied" : "Nothing was selected");
+  };
+}
+
+/* ---------- Change Name Bottom Sheet ---------- */
+function openChangeName() {
+  $("sheet").innerHTML =
+    '<div class="ov" id="ov"><div class="sheet">' +
+      '<div class="grab" aria-hidden="true"></div>' +
+      '<div class="sh-head">' +
+        '<div><h3>Change name</h3><p class="sh-sub">This appears on your home header and shared snapshot cards.</p></div>' +
+        '<button type="button" class="sh-close" id="cx" aria-label="Close">' + ICONS.close + '</button>' +
+      '</div>' +
+      '<label class="fld-lbl" for="un">Your name</label>' +
+      '<input id="un" class="inp" maxlength="24" value="' + esc(user) + '" placeholder="e.g. Ada">' +
+      '<div class="sh-actions">' +
+        '<button type="button" class="btn-sec" id="cx2">Cancel</button>' +
+        '<button type="button" class="btn-pri" id="unok">Save name</button>' +
+      '</div>' +
+    '</div></div>';
+  bindClose();
+  $("cx2").onclick = closeSheet;
+  setTimeout(function () { if ($("un")) { $("un").focus(); $("un").select(); } }, 40);
+  function go() {
+    var v = $("un").value.trim().slice(0, 24);
+    if (!v) { $("un").classList.add("err"); toast("Type a name first"); return; }
+    user = v;
+    state.p = { u: v, t: Date.now() };
+    try { localStorage.setItem("hm1user", v); localStorage.setItem("hm1seen", "1"); } catch (e) {}
+    save();
+    closeSheet();
+    render();
+    toast("Name updated");
+  }
+  $("unok").onclick = go;
+  $("un").onkeydown = function (e) { if (e.key === "Enter") go(); };
+}
+
+/* ---------- Help Guide Bottom Sheet ---------- */
+function openHelp() {
+  $("sheet").innerHTML =
+    '<div class="ov" id="ov"><div class="sheet">' +
+      '<div class="grab" aria-hidden="true"></div>' +
+      '<div class="sh-head">' +
+        '<div><h3>How Habit Months works</h3><p class="sh-sub">Build the chain. Build the habit.</p></div>' +
+        '<button type="button" class="sh-close" id="cx" aria-label="Close">' + ICONS.close + '</button>' +
+      '</div>' +
+      '<div class="help-item"><div class="help-badge red">' + ICONS.link + '</div><div><b>Build the chain</b><p>Tap today (or yesterday until noon) to add a link. Older days are locked so your history stays honest.</p></div></div>' +
+      '<div class="help-item"><div class="help-badge teal">' + ICONS.note + '</div><div><b>Add a day note</b><p>Press and hold a day, or tap its small dot, to save a quick note. Locked days stay read-only.</p></div></div>' +
+      '<div class="help-item"><div class="help-badge amber">' + ICONS.camera + '</div><div><b>Profile, share &amp; back up</b><p>Tap your name pill to change your username. Use Snapshot to export an image, and Backup to sync with Google or copy your data.</p></div></div>' +
+      '<div class="sh-actions" style="margin-top:14px">' +
+        '<button type="button" class="btn-pri" id="cx2">Got it</button>' +
+      '</div>' +
+    '</div></div>';
+  bindClose();
+  $("cx2").onclick = closeSheet;
+}
+
+/* ---------- Storage Warning Modal ---------- */
+function showStorageWarning() {
+  $("sheet").innerHTML =
+    '<div class="ov center" id="ov"><div class="sheet">' +
+      '<div class="warn-head">' +
+        '<div class="warn-ico">' + ICONS.warn + '</div>' +
+        '<div><h3>Saving isn’t available</h3><p>Your browser is blocking local storage (often in private browsing) or device storage is full. Changes you make won’t stay saved after you close this tab.</p></div>' +
+      '</div>' +
+      '<div class="warn-tip"><b>What you can do</b><span>Turn on Google backup or copy your backup text before closing so you don’t lose today’s progress.</span></div>' +
+      '<div class="sh-stack">' +
+        '<button type="button" class="btn-pri" id="w-bk">' + ICONS.cloud + ' Open Backup</button>' +
+        '<button type="button" class="btn-sec" id="w-ok">Continue anyway</button>' +
+      '</div>' +
+    '</div></div>';
+  $("w-bk").onclick = function () { warnDismissed = true; openBackup(); };
+  $("w-ok").onclick = function () { warnDismissed = true; closeSheet(); };
+  $("ov").onclick = function (ev) { if (ev.target.id === "ov") { warnDismissed = true; closeSheet(); } };
+}
+
+/* ---------- Unified Backup & Restore Sheet ---------- */
+function openBackup(googleErr, restoreErr, pastedVal) {
+  backupOpen = true;
+  var sync = window.hmSync;
+  var signedIn = sync && sync.isSignedIn();
+  var gErr = googleErr !== undefined ? googleErr : (sync ? sync.getError() : "");
+  var delArmed = false;
+
+  var copyPreview = JSON.stringify(state);
+  var manualHtml =
+    '<div class="bk-card">' +
+      '<div class="bk-card-head"><b>Manual backup</b><span>Copy or paste</span></div>' +
+      '<div class="bk-step-row"><span>1. Copy your backup text</span><button type="button" class="btn-sec btn-sm" id="bk-cp">' + ICONS.copy + ' Copy</button></div>' +
+      '<input id="bk-out" class="inp mono" readonly value="' + esc(copyPreview) + '" aria-label="Backup text to copy" style="margin-bottom:12px">' +
+      '<div class="bk-step-row"><span>2. Or paste backup text to restore</span></div>' +
+      '<textarea id="bk-in" class="ta mono' + (restoreErr ? " err" : "") + '" placeholder="Paste saved backup text here…" aria-label="Paste backup text to restore">' + esc(pastedVal || "") + '</textarea>' +
+      (restoreErr ? '<div class="inline-err">' + ICONS.warnSm + '<span>' + esc(restoreErr) + '</span></div>' : '') +
+      '<div style="display:flex;justify-content:flex-end;margin-top:10px">' +
+        '<button type="button" class="btn-sec btn-sm" id="bk-rs" style="min-height:40px;padding:0 16px">Restore from pasted text</button>' +
+      '</div>' +
+    '</div>';
+
+  var bodyHtml;
+  if (signedIn) {
+    bodyHtml =
+      '<div class="sh-head">' +
+        '<div><h3>Google backup</h3><p class="sh-sub">Your habits and notes sync automatically across devices.</p></div>' +
+        '<button type="button" class="sh-close" id="cx" aria-label="Close">' + ICONS.close + '</button>' +
+      '</div>' +
+      '<div class="bk-acct">' +
+        '<div class="bk-acct-ico">' + ICONS.cloudOk + '</div>' +
+        '<div class="bk-acct-info"><b>' + esc(sync.getEmail()) + '</b><span id="syst">' + esc(sync.getStatus()) + '</span></div>' +
+        '<span class="badge-pill">Connected</span>' +
+      '</div>' +
+      '<div class="sh-stack">' +
+        '<button type="button" class="btn-pri" id="sync-now">' + ICONS.sync + ' Sync now</button>' +
+        '<button type="button" class="btn-sec" id="sync-out">' + ICONS.logout + ' Sign out</button>' +
+        '<button type="button" class="btn-del" id="sync-del">' + ICONS.trash + '<span id="sync-del-lbl">Delete my cloud data</span></button>' +
+      '</div>' +
+      '<div id="sync-fb" hidden style="margin-top:10px"></div>' +
+      '<details class="bk-details" style="margin-top:14px">' +
+        '<summary>Manual backup (copy or restore text) ' + ICONS.chevD + '</summary>' +
+        manualHtml +
+      '</details>';
+  } else {
+    bodyHtml =
+      '<div class="sh-head">' +
+        '<div><h3>Backup</h3><p class="sh-sub">Choose how to keep your habits safe.</p></div>' +
+        '<button type="button" class="sh-close" id="cx" aria-label="Close">' + ICONS.close + '</button>' +
+      '</div>' +
+      (gErr
+        ? '<div class="status-box err" style="margin-bottom:12px">' + ICONS.errCircle + '<div><b>Google sign-in didn’t complete</b><span>' + esc(gErr) + '</span></div></div>'
+        : '') +
+      '<button type="button" class="btn-pri" id="sync-in" style="width:100%">' + (gErr ? ICONS.sync + ' Try Google sign-in again' : ICONS.googleG + ' Sync online with Google') + '</button>' +
+      manualHtml +
+      '<div class="sh-actions" style="justify-content:flex-start"><button type="button" class="btn-sec" id="cx2" style="flex:0 0 auto;min-width:110px">Close</button></div>';
+  }
+
+  $("sheet").innerHTML = '<div class="ov" id="ov"><div class="sheet"><div class="grab" aria-hidden="true"></div>' + bodyHtml + '</div></div>';
+  bindClose();
+  if ($("cx2")) $("cx2").onclick = closeSheet;
+
+  $("bk-cp").onclick = function () {
+    var inp = $("bk-out");
+    inp.focus();
+    inp.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    if (!ok && navigator.clipboard) {
+      navigator.clipboard.writeText(inp.value).then(
+        function () { toast("Backup copied"); },
+        function () { toast("Select the text and copy it by hand"); }
+      );
+      return;
+    }
+    toast(ok ? "Backup copied" : "Select the text and copy it by hand");
+  };
+
+  $("bk-rs").onclick = function () {
+    var raw = $("bk-in").value.trim();
+    if (!raw) { openBackup(gErr, "Paste your saved backup text first.", ""); return; }
+    try {
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.habits)) throw new Error("schema");
+      if (parsed.habits.some(function (h) { return !isValidHabit(h); })) throw new Error("habit");
+      state = migrate(parsed);
+      if (parsed.p && parsed.p.u) {
+        user = String(parsed.p.u).trim().slice(0, 24);
+        try { localStorage.setItem("hm1user", user); } catch (e) {}
+      }
+      save();
+      closeSheet();
+      render();
+      toast("Backup restored");
+    } catch (e) {
+      openBackup(gErr, "That doesn’t look like valid Habit Months backup text. Nothing was changed.", raw);
+    }
+  };
+
+  if ($("sync-in")) {
+    $("sync-in").onclick = function () {
+      if (!sync) { openBackup("Sync isn’t available offline."); return; }
+      var btn = this;
+      btn.disabled = true;
+      btn.innerHTML = ICONS.sync + " Connecting…";
+      sync.signIn(
+        function () { toast("Connected to Google backup"); openBackup("", ""); },
+        function (errMsg) { openBackup(errMsg, "", $("bk-in") ? $("bk-in").value : ""); }
+      );
+    };
+  }
+  if ($("sync-now")) {
+    $("sync-now").onclick = function () {
+      var btn = this;
+      btn.disabled = true;
+      sync.syncNow().then(function (ok) {
+        btn.disabled = false;
+        var fb = $("sync-fb");
+        if (fb) {
+          fb.hidden = false;
+          fb.className = "status-box " + (ok ? "ok" : "err");
+          fb.innerHTML = (ok ? ICONS.okCircle : ICONS.errCircle) + '<span>' + (ok ? "All habits and notes synced to Google." : "Sync couldn’t finish. Check your connection and try again.") + '</span>';
+        }
+        if ($("syst")) $("syst").textContent = sync.getStatus();
+      });
+    };
+  }
+  if ($("sync-out")) {
+    $("sync-out").onclick = function () {
+      sync.signOut().then(function () { openBackup("", ""); });
+    };
+  }
+  if ($("sync-del")) {
+    $("sync-del").onclick = function () {
+      if (!delArmed) {
+        delArmed = true;
+        this.classList.add("armed");
+        $("sync-del-lbl").textContent = "Tap again to confirm delete";
+        return;
+      }
+      sync.deleteCloud().then(function () { closeSheet(); render(); });
+    };
+  }
+}
+
+window.onHmSyncUpdate = function () {
+  if (backupOpen) openBackup();
+};
+
+/* ---------- Snapshot Canvas Rendering (Month + Year) ---------- */
+function rr(x, X, Y, W, H, R) {
+  if (W <= 0 || H <= 0) return;
+  R = Math.min(R, W / 2, H / 2);
+  x.beginPath();
+  x.moveTo(X + R, Y);
+  x.arcTo(X + W, Y, X + W, Y + H, R);
+  x.arcTo(X + W, Y + H, X, Y + H, R);
+  x.arcTo(X, Y + H, X, Y, R);
+  x.arcTo(X, Y, X + W, Y, R);
+  x.closePath();
+  x.fill();
+}
+function rrStroke(x, X, Y, W, H, R, lw) {
+  R = Math.min(R, W / 2, H / 2);
+  x.beginPath();
+  x.moveTo(X + R, Y);
+  x.arcTo(X + W, Y, X + W, Y + H, R);
+  x.arcTo(X + W, Y + H, X, Y + H, R);
+  x.arcTo(X, Y + H, X, Y, R);
+  x.arcTo(X, Y, X + W, Y, R);
+  x.closePath();
+  x.lineWidth = lw;
+  x.stroke();
+}
+function drawPill(x, text, rightX, topY, h, font, bg, fg) {
+  x.font = font;
+  var padX = 22, w = x.measureText(text).width + padX * 2;
+  x.fillStyle = bg;
+  rr(x, rightX - w, topY, w, h, h / 2);
+  x.fillStyle = fg;
+  x.textAlign = "center";
+  x.textBaseline = "middle";
+  x.fillText(text, rightX - w / 2, topY + h / 2 + 1);
+  x.textBaseline = "alphabetic";
+  x.textAlign = "left";
+  return w;
+}
+function snapPalette(th) {
+  return th === "dark"
+    ? { bg: "#1A2029", ink: "#F8FAFC", mute: "#94A3B8", trk: "#2A3240", line: "#334155", emptyIcoBg: "#2A3240" }
+    : { bg: "#FFFFFF", ink: "#111114", mute: "#525866", trk: "#E2E8F0", line: "#CBD5E1", emptyIcoBg: "#E2E8F0" };
+}
+function drawSnapHeader(x, titleText, pillTop, pillBottom) {
+  var F = '"Bricolage Grotesque",system-ui,sans-serif';
+  var g = x.createLinearGradient(0, 0, 1080, 260);
+  g.addColorStop(0, "#7D1420");
+  g.addColorStop(0.4, "#D63A18");
+  g.addColorStop(1, "#FFB52C");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 1080, 260);
+
+  if (window.Path2D) {
+    x.save();
+    x.translate(64, 58);
+    x.scale(48 / 200, 48 / 200);
+    x.fillStyle = "#FFFFFF";
+    x.fill(new Path2D(MARK), "evenodd");
+    x.restore();
+  }
+  x.fillStyle = "#FFFFFF";
+  x.textBaseline = "alphabetic";
+  x.textAlign = "left";
+  x.font = '800 32px ' + F;
+  x.fillText("Habit Months", 128, 94);
+  x.font = '800 66px ' + F;
+  x.fillText(titleText, 64, 198);
+
+  if (pillTop) drawPill(x, pillTop, 1016, 56, 54, '600 28px ' + F, "rgba(17,17,20,0.34)", "#FFFFFF");
+  drawPill(x, pillBottom, 1016, 152, 54, '600 28px ' + F, "rgba(17,17,20,0.34)", "#FFFFFF");
+}
+function drawSnapFooter(x, P, rightText) {
+  var F = '"Bricolage Grotesque",system-ui,sans-serif';
+  x.fillStyle = P.line;
+  x.fillRect(0, 994, 1080, 2);
+  x.fillStyle = P.mute;
+  x.font = '600 28px ' + F;
+  x.textBaseline = "alphabetic";
+  x.textAlign = "left";
+  x.fillText("Build the chain. Build the habit.", 64, 1046);
+  x.textAlign = "right";
+  x.fillText(rightText, 1016, 1046);
+  x.textAlign = "left";
+}
+function drawSnapEmpty(x, P, msg) {
+  var F = '"Bricolage Grotesque",system-ui,sans-serif';
+  x.fillStyle = P.emptyIcoBg;
+  x.beginPath();
+  x.arc(540, 480, 64, 0, Math.PI * 2);
+  x.fill();
+  x.fillStyle = P.mute;
+  rr(x, 512, 452, 24, 24, 5);
+  rr(x, 544, 452, 24, 24, 5);
+  rr(x, 512, 484, 24, 24, 5);
+  rr(x, 544, 484, 24, 24, 5);
+  x.fillStyle = P.ink;
+  x.font = '800 44px ' + F;
+  x.textAlign = "center";
+  x.fillText("Nothing to snapshot yet", 540, 608);
+  x.fillStyle = P.mute;
+  x.font = '400 29px ' + F;
+  var words = msg.split(" "), line = "", y = 664;
+  words.forEach(function (w) {
+    var test = line ? line + " " + w : w;
+    if (x.measureText(test).width > 740) { x.fillText(line, 540, y); line = w; y += 42; }
+    else line = test;
+  });
+  if (line) x.fillText(line, 540, y);
+  x.textAlign = "left";
+}
+
+function monthSnapCanvas(th, hs, key) {
+  var P = snapPalette(th), F = '"Bricolage Grotesque",system-ui,sans-serif';
+  var ld = (document.fonts && document.fonts.load) ? document.fonts.load('800 40px "Bricolage Grotesque"').catch(function () {}) : Promise.resolve();
+  return ld.then(function () {
+    var cv = document.createElement("canvas");
+    cv.width = cv.height = 1080;
+    var x = cv.getContext("2d"), dim = new Date(vy, vm + 1, 0).getDate(), tot = 0;
+    var st = hs.map(function (h) { var s = stats(h, dim); tot += s.done; return s; });
+
+    x.fillStyle = P.bg;
+    x.fillRect(0, 0, 1080, 1080);
+
+    var pillTop = (user ? user + " · " : "") + MS[vm] + " " + vy;
+    var pillBot = plural(tot, "day") + " · " + plural(hs.length, "habit");
+    drawSnapHeader(x, MN[vm] + " " + vy, pillTop, pillBot);
+
+    if (!hs.length) {
+      drawSnapEmpty(x, P, "Track at least one habit in " + MN[vm] + " " + vy + " or select habits above to generate your shareable picture.");
+    } else {
+      var top = 296, avail = 964 - top, n = hs.length, rowH = Math.min(138, avail / n), sc = Math.max(0.55, Math.min(1.05, rowH / 138));
+      var sqGap = 5, sqW = (952 - (dim - 1) * sqGap) / dim, sqH = Math.min(34 * sc, sqW * 1.18);
+      hs.forEach(function (h, i) {
+        var s = st[i], y = top + i * rowH + (rowH - 118 * sc) / 2;
+        var dotR = 11 * sc;
+        x.fillStyle = h.color;
+        x.beginPath();
+        x.arc(64 + dotR, y + 24 * sc, dotR, 0, Math.PI * 2);
+        x.fill();
+
+        x.fillStyle = P.ink;
+        x.font = '800 ' + Math.round(36 * sc) + 'px ' + F;
+        x.textAlign = "left";
+        var nm = h.name, cut = false;
+        while (x.measureText(nm).width > 540 && nm.length > 1) { nm = nm.slice(0, -1); cut = true; }
+        x.fillText(cut ? nm + "…" : nm, 64 + dotR * 2 + 16, y + 36 * sc);
+
+        x.fillStyle = P.mute;
+        x.font = '600 ' + Math.round(28 * sc) + 'px ' + F;
+        x.textAlign = "right";
+        x.fillText(s.done + "/" + dim + " days · best " + s.best, 1016, y + 35 * sc);
+        x.textAlign = "left";
+
+        var barY = y + 54 * sc, barH = Math.max(8, 12 * sc);
+        x.fillStyle = P.trk;
+        rr(x, 64, barY, 952, barH, barH / 2);
+        x.fillStyle = h.color;
+        rr(x, 64, barY, 952 * Math.min(1, s.done / dim), barH, barH / 2);
+
+        /* Consistent rounded squares across all habits */
+        var sqY = barY + barH + 16 * sc;
+        for (var d = 1; d <= dim; d++) {
+          var e = h.days[key + "-" + pad(d)];
+          x.fillStyle = (e && e.d) ? h.color : P.trk;
+          rr(x, 64 + (d - 1) * (sqW + sqGap), sqY, sqW, sqH, Math.min(8, sqW * 0.28));
+        }
+      });
+    }
+    drawSnapFooter(x, P, MS[vm] + " " + vy);
+    return cv;
+  });
+}
+
+function yearSnapCanvas(th, rows, endMonth) {
+  var P = snapPalette(th), F = '"Bricolage Grotesque",system-ui,sans-serif';
+  var ld = (document.fonts && document.fonts.load) ? document.fonts.load('800 40px "Bricolage Grotesque"').catch(function () {}) : Promise.resolve();
+  return ld.then(function () {
+    var cv = document.createElement("canvas");
+    cv.width = cv.height = 1080;
+    var x = cv.getContext("2d"), k = endMonth + 1, tot = 0;
+    var cnt = rows.map(function (r) {
+      var t = 0;
+      for (var m = 0; m <= endMonth; m++) if (r.m[m]) t += doneCount(r.m[m]);
+      tot += t;
+      return t;
+    });
+
+    x.fillStyle = P.bg;
+    x.fillRect(0, 0, 1080, 1080);
+
+    var pillTop = (user ? user + " · " : "") + vy;
+    var pillBot = fmtNum(tot) + (tot === 1 ? " day" : " days") + " · " + plural(rows.length, "habit");
+    drawSnapHeader(x, vy + " Overview", pillTop, pillBot);
+
+    if (!rows.length) {
+      drawSnapEmpty(x, P, "Track at least one habit in " + vy + " or select habits above to generate your shareable year picture.");
+    } else {
+      var gap = 10, w = (952 - (k - 1) * gap) / k;
+      x.fillStyle = P.mute;
+      x.font = '700 26px ' + F;
+      x.textAlign = "center";
+      for (var m = 0; m <= endMonth; m++) {
+        x.fillText(MS[m][0], 64 + m * (w + gap) + w / 2, 312);
+      }
+      x.textAlign = "left";
+
+      var top = 334, avail = 964 - top, n = rows.length, rowH = Math.min(126, avail / n), sc = Math.max(0.55, Math.min(1.0, rowH / 126));
+      rows.forEach(function (r, i) {
+        var y = top + i * rowH + (rowH - 110 * sc) / 2;
+        var dotR = 11 * sc;
+        x.fillStyle = r.c;
+        x.beginPath();
+        x.arc(64 + dotR, y + 20 * sc, dotR, 0, Math.PI * 2);
+        x.fill();
+
+        x.fillStyle = P.ink;
+        x.font = '800 ' + Math.round(35 * sc) + 'px ' + F;
+        var nm = r.n, cut = false;
+        while (x.measureText(nm).width > 620 && nm.length > 1) { nm = nm.slice(0, -1); cut = true; }
+        x.fillText(cut ? nm + "…" : nm, 64 + dotR * 2 + 16, y + 32 * sc);
+
+        x.fillStyle = P.mute;
+        x.font = '600 ' + Math.round(27 * sc) + 'px ' + F;
+        x.textAlign = "right";
+        x.fillText(plural(cnt[i], "day"), 1016, y + 31 * sc);
+        x.textAlign = "left";
+
+        var tileY = y + 48 * sc, tileH = Math.max(36, 56 * sc), tileR = Math.min(14, tileH * 0.28);
+        for (var m = 0; m <= endMonth; m++) {
+          var h = r.m[m], dm = new Date(vy, m + 1, 0).getDate(), nn = h ? doneCount(h) : 0;
+          var cx = 64 + m * (w + gap);
+          x.fillStyle = P.trk;
+          rr(x, cx, tileY, w, tileH, tileR);
+          if (nn > 0) {
+            x.fillStyle = r.c;
+            rr(x, cx, tileY, w, tileH, tileR);
+            x.fillStyle = contrastInk(r.c);
+          } else {
+            x.fillStyle = P.mute;
+          }
+          if (m === endMonth && h) {
+            x.strokeStyle = P.ink;
+            rrStroke(x, cx + 1.5, tileY + 1.5, w - 3, tileH - 3, tileR, 3);
+          }
+          if (h || nn > 0) {
+            x.font = '800 ' + Math.round(Math.min(28 * sc, w * 0.42)) + 'px ' + F;
+            x.textAlign = "center";
+            x.textBaseline = "middle";
+            x.fillText(String(nn), cx + w / 2, tileY + tileH / 2 + 1);
+            x.textBaseline = "alphabetic";
+            x.textAlign = "left";
+          }
+        }
+      });
+    }
+    drawSnapFooter(x, P, "" + vy);
+    return cv;
+  });
+}
+
+/* ---------- Full-Screen Snapshot Overlay & Pickers ---------- */
+function closeSnap() { $("snap-host").innerHTML = ""; }
+
+function openSnapHabitsPicker(items, selectedKeys, onApply) {
+  var temp = selectedKeys.slice();
+  var listHtml = items.map(function (it) {
+    var on = temp.indexOf(it.key) >= 0;
+    return '<label class="pick-row">' +
+      '<input type="checkbox" data-k="' + esc(it.key) + '"' + (on ? " checked" : "") + '>' +
+      '<span class="hdot" style="background:' + it.color + '"></span>' +
+      '<span class="pick-info"><span class="pick-title">' + esc(it.name) + '</span><span class="pick-sub">' + esc(it.sub) + '</span></span>' +
+      '<span class="cbox">' + ICONS.check + '</span>' +
+    '</label>';
+  }).join("");
+
+  $("sheet").innerHTML =
+    '<div class="ov" id="ov"><div class="sheet">' +
+      '<div class="grab" aria-hidden="true"></div>' +
+      '<div class="sh-head">' +
+        '<div><h3>Habits to include</h3><p class="sh-sub">Pick any number of habits; the snapshot scales to fit them all.</p></div>' +
+        '<button type="button" class="sh-close" id="cx" aria-label="Close">' + ICONS.close + '</button>' +
+      '</div>' +
+      '<div class="list-meta">' +
+        '<span id="sp-meta"></span>' +
+        '<div class="list-links"><button type="button" class="link-btn" id="sp-all">Select all</button><button type="button" class="link-btn mute" id="sp-clr">Clear</button></div>' +
+      '</div>' +
+      '<div class="pick-list" id="sp-list">' + (listHtml || '<p class="sh-sub">No habits available yet.</p>') + '</div>' +
+      '<div class="sh-actions">' +
+        '<button type="button" class="btn-sec" id="cx2">Cancel</button>' +
+        '<button type="button" class="btn-pri" id="sp-ok"></button>' +
+      '</div>' +
+    '</div></div>';
+  bindClose();
+  $("cx2").onclick = closeSheet;
+
+  function syncMeta() {
+    var ch = [].slice.call(document.querySelectorAll("#sp-list input:checked"));
+    $("sp-meta").textContent = ch.length + " of " + items.length + " selected";
+    $("sp-ok").textContent = "Apply · " + plural(ch.length, "habit");
+  }
+  syncMeta();
+  $("sp-list").onchange = syncMeta;
+  $("sp-all").onclick = function () { [].forEach.call(document.querySelectorAll("#sp-list input"), function (c) { c.checked = true; }); syncMeta(); };
+  $("sp-clr").onclick = function () { [].forEach.call(document.querySelectorAll("#sp-list input"), function (c) { c.checked = false; }); syncMeta(); };
+  $("sp-ok").onclick = function () {
+    var keys = [].map.call(document.querySelectorAll("#sp-list input:checked"), function (c) { return c.dataset.k; });
+    closeSheet();
+    onApply(keys);
+  };
+}
+
+function openCutoffPicker(currentEnd, onApply) {
+  var sel = currentEnd;
+  var btns = MS.map(function (m, i) {
+    return '<button type="button" class="mp-btn' + (i === sel ? " sel" : "") + '" data-m="' + i + '">' + m + '</button>';
+  }).join("");
+  $("sheet").innerHTML =
+    '<div class="ov" id="ov"><div class="sheet">' +
+      '<div class="grab" aria-hidden="true"></div>' +
+      '<div class="sh-head">' +
+        '<div><h3>Snapshot cutoff month</h3><p class="sh-sub">Include completed days from January through your chosen month in ' + vy + '.</p></div>' +
+        '<button type="button" class="sh-close" id="cx" aria-label="Close">' + ICONS.close + '</button>' +
+      '</div>' +
+      '<div class="mgrid-pick" id="mp-grid">' + btns + '</div>' +
+      '<div class="sh-actions">' +
+        '<button type="button" class="btn-sec" id="cx2">Cancel</button>' +
+        '<button type="button" class="btn-pri" id="mp-ok">Apply · Through ' + MS[sel] + '</button>' +
+      '</div>' +
+    '</div></div>';
+  bindClose();
+  $("cx2").onclick = closeSheet;
+  $("mp-grid").onclick = function (ev) {
+    var b = ev.target.closest(".mp-btn");
+    if (!b) return;
+    sel = +b.dataset.m;
+    [].forEach.call($("mp-grid").children, function (x, i) { x.className = "mp-btn" + (i === sel ? " sel" : ""); });
+    $("mp-ok").textContent = "Apply · Through " + MS[sel];
+  };
+  $("mp-ok").onclick = function () { closeSheet(); onApply(sel); };
+}
+
+function openSnap() {
+  var key = mk(vy, vm), allHs = mh(key), selected = allHs.map(function (h) { return h.id; });
+  var blob = null, url = null, fname = "habits-" + MN[vm].toLowerCase() + "-" + vy + ".png";
+
+  $("snap-host").innerHTML =
+    '<div class="snap-screen"><div class="snap-inner">' +
+      '<div class="snap-bar">' +
+        '<button type="button" class="back-btn" id="sn-bk" aria-label="Back">' + ICONS.back + '</button>' +
+        '<h2>Snapshot image</h2>' +
+        '<div class="seg"><button type="button" id="thl">Light</button><button type="button" id="thd">Dark</button></div>' +
+      '</div>' +
+      '<p class="snap-desc">Choose a look and the habits to include, then share.</p>' +
+      '<div class="snap-filters">' +
+        '<button type="button" class="filter-pill" id="sn-pick"></button>' +
+      '</div>' +
+      '<div class="snap-preview-wrap">' +
+        '<img id="sp" alt="Snapshot preview">' +
+        '<div class="snap-empty-cta" id="sn-ect" hidden><button type="button" class="btn-sec" id="sn-add">' + ICONS.plus + ' Add a habit</button></div>' +
+      '</div>' +
+      '<div class="snap-actions">' +
+        '<button type="button" class="btn-pri" id="dl">' + ICONS.download + ' Save Image</button>' +
+        '<button type="button" class="btn-sec" id="shr">' + ICONS.share + ' Share</button>' +
+      '</div>' +
+    '</div></div>';
+
+  function draw() {
+    var picked = allHs.filter(function (h) { return selected.indexOf(h.id) >= 0; });
+    $("thl").className = snapTheme === "light" ? "on" : "";
+    $("thd").className = snapTheme === "dark" ? "on" : "";
+    $("sn-pick").innerHTML = (picked.length ? ICONS.chkBox : ICONS.boxEmpty) + ' ' + plural(picked.length, "habit") + ' selected';
+    $("sn-ect").hidden = picked.length > 0;
+    $("dl").disabled = $("shr").disabled = picked.length === 0;
+    monthSnapCanvas(snapTheme, picked, key).then(function (cv) {
+      cv.toBlob(function (b) {
+        if (!b) return;
+        blob = b;
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(b);
+        if ($("sp")) $("sp").src = url;
+      }, "image/png");
+    });
+  }
+  $("sn-bk").onclick = function () { if (url) URL.revokeObjectURL(url); closeSnap(); };
+  $("thl").onclick = function () { snapTheme = "light"; draw(); };
+  $("thd").onclick = function () { snapTheme = "dark"; draw(); };
+  $("sn-add").onclick = function () { closeSnap(); openAddHabit(); };
+  $("sn-pick").onclick = function () {
+    var dim = new Date(vy, vm + 1, 0).getDate();
+    var items = allHs.map(function (h) {
+      var s = stats(h, dim);
+      return { key: h.id, name: h.name, color: h.color, sub: s.done + "/" + dim + " days · best " + s.best };
+    });
+    openSnapHabitsPicker(items, selected, function (keys) { selected = keys; draw(); });
+  };
+  $("dl").onclick = function () {
+    if (!blob) return;
+    var a = document.createElement("a");
+    a.href = url; a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("Image saved");
+  };
+  $("shr").onclick = function () {
+    if (!blob) return;
+    var f = new File([blob], fname, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: MN[vm] + " " + vy + " habits" }).catch(function () {});
+    } else toast("Sharing isn’t supported here. Use Save Image.");
+  };
+  draw();
+}
+
+function openYearSnap() {
+  var end = (vy === now.getFullYear()) ? now.getMonth() : 11;
+  var rows = collectYear(vy, end);
+  var selected = rows.map(function (r) { return r.k; });
+  var blob = null, url = null, fname = "";
+
+  $("snap-host").innerHTML =
+    '<div class="snap-screen"><div class="snap-inner">' +
+      '<div class="snap-bar">' +
+        '<button type="button" class="back-btn" id="sn-bk" aria-label="Back">' + ICONS.back + '</button>' +
+        '<h2>Year snapshot</h2>' +
+        '<div class="seg"><button type="button" id="thl">Light</button><button type="button" id="thd">Dark</button></div>' +
+      '</div>' +
+      '<p class="snap-desc">Choose the last month to include, a look, and the habits.</p>' +
+      '<div class="snap-filters between">' +
+        '<button type="button" class="filter-pill grow" id="sn-cut"><span id="sn-cut-lbl"></span>' + ICONS.chevD + '</button>' +
+        '<button type="button" class="filter-pill" id="sn-pick"></button>' +
+      '</div>' +
+      '<div class="snap-preview-wrap">' +
+        '<img id="sp" alt="Year snapshot preview">' +
+        '<div class="snap-empty-cta" id="sn-ect" hidden><button type="button" class="btn-sec" id="sn-add">' + ICONS.plus + ' Add a habit</button></div>' +
+      '</div>' +
+      '<div class="snap-actions">' +
+        '<button type="button" class="btn-pri" id="dl">' + ICONS.download + ' Save Image</button>' +
+        '<button type="button" class="btn-sec" id="shr">' + ICONS.share + ' Share</button>' +
+      '</div>' +
+    '</div></div>';
+
+  function draw() {
+    rows = collectYear(vy, end);
+    var picked = rows.filter(function (r) { return selected.indexOf(r.k) >= 0; });
+    fname = "habits-" + vy + "-january-to-" + MN[end].toLowerCase() + ".png";
+    $("thl").className = snapTheme === "light" ? "on" : "";
+    $("thd").className = snapTheme === "dark" ? "on" : "";
+    $("sn-cut-lbl").textContent = "Through " + MN[end];
+    $("sn-pick").innerHTML = (picked.length ? ICONS.chkBox : ICONS.boxEmpty) + ' ' + plural(picked.length, "habit");
+    $("sn-ect").hidden = picked.length > 0;
+    $("dl").disabled = $("shr").disabled = picked.length === 0;
+    yearSnapCanvas(snapTheme, picked, end).then(function (cv) {
+      cv.toBlob(function (b) {
+        if (!b) return;
+        blob = b;
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(b);
+        if ($("sp")) $("sp").src = url;
+      }, "image/png");
+    });
+  }
+  $("sn-bk").onclick = function () { if (url) URL.revokeObjectURL(url); closeSnap(); };
+  $("thl").onclick = function () { snapTheme = "light"; draw(); };
+  $("thd").onclick = function () { snapTheme = "dark"; draw(); };
+  $("sn-add").onclick = function () { closeSnap(); view = "month"; render(); openAddHabit(); };
+  $("sn-cut").onclick = function () {
+    openCutoffPicker(end, function (m) {
+      end = m;
+      rows = collectYear(vy, end);
+      selected = rows.map(function (r) { return r.k; });
+      draw();
+    });
+  };
+  $("sn-pick").onclick = function () {
+    var items = rows.map(function (r) {
+      var tot = 0;
+      for (var m = 0; m <= end; m++) if (r.m[m]) tot += doneCount(r.m[m]);
+      var lastDone = r.m[end] ? doneCount(r.m[end]) : 0;
+      return { key: r.k, name: r.n, color: r.c, sub: plural(tot, "day") + " · " + lastDone + " in " + MS[end] };
+    });
+    openSnapHabitsPicker(items, selected, function (keys) { selected = keys; draw(); });
+  };
+  $("dl").onclick = function () {
+    if (!blob) return;
+    var a = document.createElement("a");
+    a.href = url; a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("Image saved");
+  };
+  $("shr").onclick = function () {
+    if (!blob) return;
+    var f = new File([blob], fname, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: vy + " habits overview" }).catch(function () {});
+    } else toast("Sharing isn’t supported here. Use Save Image.");
+  };
+  draw();
+}
+
+/* ---------- 4-Step Onboarding Flow ---------- */
+function stepChrome(step, label) {
+  var dots = "";
+  for (var i = 1; i <= 4; i++) dots += '<i' + (i === step ? ' class="on"' : '') + '></i>';
+  return '<div class="onb-top"><span class="step-pill">' + label + '</span><span class="step-dots" aria-hidden="true">' + dots + '</span></div>';
+}
+
+function showWelcome() {
+  $("sheet").innerHTML =
+    '<div class="onb"><div class="onb-inner">' +
+      stepChrome(1, "Step 1 of 4") +
+      '<div class="onb-body">' +
+        brandSvg("onb-mark lg") +
+        '<h1 class="onb-brand">Habit Months</h1>' +
+        '<p class="onb-tag">Build the chain. Build the habit.</p>' +
+        '<div class="onb-frosted">' +
+          '<h2>Consistency, one day at a time.</h2>' +
+          '<p>Tick a day to add a link to your monthly chain. Miss a day and the chain resets—no guilt, just clear information so you can start again tomorrow.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="onb-foot"><button type="button" class="btn-dark" id="w-go">Get started ' + ICONS.arrowR + '</button></div>' +
+    '</div></div>';
+  $("w-go").onclick = showWelcomeName;
+}
+
+function showWelcomeName() {
+  $("sheet").innerHTML =
+    '<div class="onb"><div class="onb-inner">' +
+      stepChrome(2, "Step 2 of 4") +
+      '<div class="onb-body">' +
+        brandSvg("onb-mark") +
+        '<div class="onb-card">' +
+          '<h2>What should we call you?</h2>' +
+          '<p>Your name appears on the images you share, next to Habit Months, so people can tell whose record it is.</p>' +
+          '<label class="fld-lbl" for="w-un">Your username</label>' +
+          '<input id="w-un" class="inp" maxlength="24" value="' + esc(user) + '" placeholder="e.g. Ada" style="margin-bottom:16px">' +
+          '<button type="button" class="btn-pri deep" id="w-un-go">Continue ' + ICONS.arrowR + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div></div>';
+  setTimeout(function () { if ($("w-un")) $("w-un").focus(); }, 60);
+  function next() {
+    var v = $("w-un").value.trim().slice(0, 24);
+    if (!v) { $("w-un").classList.add("err"); toast("Type a name first"); return; }
+    user = v;
+    state.p = { u: v, t: Date.now() };
+    try { localStorage.setItem("hm1user", v); } catch (e) {}
+    save();
+    render();
+    showWelcomeSync(showWelcomeFirstHabit);
+  }
+  $("w-un-go").onclick = next;
+  $("w-un").onkeydown = function (e) { if (e.key === "Enter") next(); };
+}
+
+function showWelcomeSync(next) {
+  $("sheet").innerHTML =
+    '<div class="onb"><div class="onb-inner">' +
+      stepChrome(3, "Optional · Step 3 of 4") +
+      '<div class="onb-body">' +
+        brandSvg("onb-mark") +
+        '<div class="onb-card center">' +
+          '<h2>Back up online?</h2>' +
+          '<p>Optional. Sign in with Google to restore an existing account or save your habits, notes, and username online.</p>' +
+          '<div id="w-sync-err" hidden style="margin-bottom:12px;text-align:left"></div>' +
+          '<button type="button" class="btn-pri deep" id="w-sync-in" style="margin-bottom:12px">' + ICONS.googleG + ' Continue with Google</button>' +
+          '<button type="button" class="btn-sec" id="w-sync-skip" style="min-height:42px;padding:0 24px">Not now</button>' +
+        '</div>' +
+      '</div>' +
+    '</div></div>';
+  $("w-sync-skip").onclick = next;
+  $("w-sync-in").onclick = function () {
+    if (!window.hmSync) { next(); return; }
+    var btn = this;
+    btn.disabled = true;
+    window.hmSync.signIn(
+      function () {
+        try { localStorage.setItem("hm1seen", "1"); } catch (e) {}
+        if (live().length) { closeSheet(); render(); toast("Habits restored"); }
+        else next();
+      },
+      function (msg) {
+        btn.disabled = false;
+        var el = $("w-sync-err");
+        el.hidden = false;
+        el.className = "status-box err";
+        el.innerHTML = ICONS.errCircle + '<div><b>Sign-in didn’t complete</b><span>' + esc(msg) + '</span></div>';
+      }
+    );
+  };
+}
+
+function showWelcomeFirstHabit() {
+  var selColor = 0, noGoal = true;
+  var swHtml = WELCOME_COLORS.map(function (c, i) {
+    return '<button type="button" class="sw' + (i === 0 ? " sel" : "") + '" data-i="' + i + '" style="--c:' + c + '" aria-label="Colour ' + (i + 1) + '"></button>';
+  }).join("");
+
+  $("sheet").innerHTML =
+    '<div class="onb"><div class="onb-inner">' +
+      stepChrome(4, "Step 4 of 4") +
+      '<div class="onb-body">' +
+        brandSvg("onb-mark") +
+        '<div class="onb-card">' +
+          '<h2>Add your first habit</h2>' +
+          '<p>Start small and keep it repeatable. You can add more habits or adjust your monthly goal anytime.</p>' +
+          '<label class="fld-lbl" for="w-hn">Habit name</label>' +
+          '<input id="w-hn" class="inp" maxlength="40" placeholder="e.g. Read 10 pages" style="margin-bottom:16px">' +
+          '<div class="onb-goal-grid">' +
+            '<div><label class="fld-lbl">Habit colour</label><div class="onb-sw-row" id="w-sws">' + swHtml + '</div></div>' +
+            '<div><label class="fld-lbl" for="w-hg">Monthly goal</label><div class="onb-goal-right">' +
+              '<input id="w-hg" class="step-val" type="number" inputmode="numeric" min="1" max="31" placeholder="—">' +
+              '<button type="button" class="toggle-pill" id="w-ng" aria-pressed="true" style="min-height:42px;padding:0 12px;border-radius:12px">No goal</button>' +
+            '</div></div>' +
+          '</div>' +
+          '<button type="button" class="btn-pri deep" id="w-done">Start my chain ' + ICONS.check + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div></div>';
+
+  setTimeout(function () { if ($("w-hn")) $("w-hn").focus(); }, 60);
+  $("w-sws").onclick = function (ev) {
+    var b = ev.target.closest(".sw");
+    if (!b) return;
+    selColor = +b.dataset.i;
+    [].forEach.call($("w-sws").children, function (x, j) { x.className = "sw" + (j === selColor ? " sel" : ""); });
+  };
+  $("w-ng").onclick = function () {
+    noGoal = !noGoal;
+    this.setAttribute("aria-pressed", noGoal ? "true" : "false");
+    if (noGoal) $("w-hg").value = "";
+    else if (!$("w-hg").value) $("w-hg").value = "25";
+  };
+  $("w-hg").oninput = function () {
+    var v = parseInt(this.value, 10);
+    noGoal = isNaN(v) || v <= 0;
+    $("w-ng").setAttribute("aria-pressed", noGoal ? "true" : "false");
+  };
+  function finish() {
+    var v = $("w-hn").value.trim();
+    if (!v) { $("w-hn").classList.add("err"); $("w-hn").focus(); toast("Type a habit name first"); return; }
+    var g = parseInt($("w-hg").value, 10);
+    var obj = { id: uid(), name: v, color: WELCOME_COLORS[selColor], month: mk(vy, vm), o: nextO(mk(vy, vm)), t: Date.now(), days: {} };
+    if (!noGoal && g > 0) obj.goal = Math.min(31, g);
+    state.habits.push(obj);
+    try { localStorage.setItem("hm1seen", "1"); } catch (e) {}
+    save();
+    closeSheet();
+    render();
+    toast("Your chain starts today");
+  }
+  $("w-done").onclick = finish;
+  $("w-hn").onkeydown = function (e) { if (e.key === "Enter") finish(); };
+}
+
+/* ---------- global wiring ---------- */
+function shift(n) {
+  if (view === "year") vy += n;
+  else { vm += n; if (vm > 11) { vm = 0; vy++; } if (vm < 0) { vm = 11; vy--; } }
+  render();
+}
+$("prev").onclick = function () { shift(-1); };
+$("next").onclick = function () { shift(1); };
+$("bk").onclick = function () { openBackup(); };
+$("hp").onclick = openHelp;
+$("who-pill").onclick = openChangeName;
+$("yr").onclick = function () { view = view === "year" ? "month" : "year"; render(); };
+$("snap").onclick = function () { if (view === "year") openYearSnap(); else openSnap(); };
+$("fab").onclick = openAddHabit;
+
+var L = $("list");
+L.addEventListener("pointerdown", function (e) {
+  var d = e.target.closest(".day");
+  if (!d || e.target.closest(".dot")) return;
+  longFired = false;
+  clearTimeout(lpTimer);
+  lpTimer = setTimeout(function () { longFired = true; openNote(d.dataset.h, d.dataset.d); }, 480);
 });
-save();render();
-var seen=false;try{user=localStorage.getItem("hm1user")||"";seen=!!localStorage.getItem("hm1seen")}catch(e){}
-$("who").textContent=user;
-if(user&&(!state.p||state.p.u!==user)){state.p={u:user,t:Date.now()};save()}
-if(!user){if(!seen&&!state.habits.length)showWelcome();else showName(false)}
-else if(!seen&&!state.habits.length)openHelp(true);
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+["pointerup", "pointerleave", "pointercancel", "pointermove"].forEach(function (ev) {
+  L.addEventListener(ev, function () { clearTimeout(lpTimer); });
+});
+L.addEventListener("contextmenu", function (e) {
+  if (e.target.closest(".day")) e.preventDefault();
+});
+L.addEventListener("click", function (e) {
+  var t = e.target;
+  var d = t.closest(".day");
+  if (d) {
+    if (longFired) { longFired = false; return; }
+    if (t.closest(".dot")) { openNote(d.dataset.h, d.dataset.d); return; }
+    toggle(d.dataset.h, d.dataset.d);
+    return;
+  }
+  var m = t.closest("[data-menu]");
+  if (m) { openHabitOptions(m.dataset.menu); return; }
+  if (t.closest("[data-cpv]")) { openCopyPrev(); return; }
+  if (t.closest("[data-addnew]")) { openAddHabit(); return; }
+  if (t.closest("[data-go-today]")) { vy = now.getFullYear(); vm = now.getMonth(); view = "month"; render(); return; }
+  var jm = t.closest("[data-jump-m]");
+  if (jm) { vm = +jm.dataset.jumpM; view = "month"; render(); }
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Escape") return;
+  if ($("sheet").innerHTML && !$("sheet").querySelector(".onb")) closeSheet();
+  else if ($("snap-host").innerHTML) closeSnap();
+});
+
+/* ---------- boot ---------- */
+var seen = false;
+try { user = localStorage.getItem("hm1user") || ""; seen = !!localStorage.getItem("hm1seen"); } catch (e) {}
+if (user && (!state.p || state.p.u !== user)) { state.p = { u: user, t: Date.now() }; save(); }
+save();
+render();
+
+if (!user) {
+  if (!seen && !state.habits.length) showWelcome();
+  else openChangeName();
+} else if (!seen && !state.habits.length) {
+  showWelcomeFirstHabit();
+}
+if (!storageOK && !warnDismissed) showStorageWarning();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
 </script>
-<script src="sync.js"></script></body></html>
+<script src="sync.js"></script>
+</body>
+</html>

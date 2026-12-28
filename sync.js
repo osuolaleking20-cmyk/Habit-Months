@@ -12,7 +12,8 @@
   var CDN = "https://www.gstatic.com/firebasejs/13.5.0/";
 
   var A, F, auth, db, user_ = null, busy = false, again = false, timer = null, lastPull = 0;
-  var status = "Loading…", confirmDelete = false;
+  var status = "Idle", lastError = "", lastSyncAt = 0;
+  try { lastSyncAt = parseInt(localStorage.getItem("hm1lastsync") || "0", 10) || 0; } catch (e) {}
 
   /* ---------- pure merge helpers ---------- */
   function stable(v) {
@@ -44,8 +45,12 @@
     return out;
   }
   function valid(h) {
-    return h && /^[a-z0-9]{1,40}$/i.test(h.id) && /^#[0-9a-f]{6}$/i.test(h.color) &&
-      /^\d{4}-\d{2}$/.test(h.month) && typeof h.name === "string" && h.days && typeof h.days === "object";
+    return !!(h && typeof h === "object" &&
+      /^[a-z0-9]{1,40}$/i.test(h.id) &&
+      /^#[0-9a-f]{6}$/i.test(h.color) &&
+      /^\d{4}-\d{2}$/.test(h.month) &&
+      typeof h.name === "string" &&
+      h.days && typeof h.days === "object" && !Array.isArray(h.days));
   }
   /* First link only: the same habit created separately on two devices becomes one. */
   function adoptIds(locals, remote) {
@@ -54,7 +59,7 @@
       for (var id in remote) {
         var r = remote[id];
         if (!r.x && r.month === l.month && r.name.toLowerCase() === l.name.toLowerCase() &&
-            !locals.some(function (o) { return o.id === id; })) { l.id = id; l.t = 0; return; } /* account keeps its name, goal and order */
+            !locals.some(function (o) { return o.id === id; })) { l.id = id; l.t = 0; return; }
       }
     });
   }
@@ -67,7 +72,7 @@
   var originalSave = window.save;
   window.save = function () { originalSave(); schedule(); };
 
-  function applyHabit(m) { /* update objects in place so open pop-ups keep working */
+  function applyHabit(m) {
     var h = window.find(m.id);
     if (!h) { state.habits.push(copy(m)); return true; }
     if (hash(h) === hash(m)) return false;
@@ -78,8 +83,39 @@
   }
   function setName(p) {
     state.p = { u: p.u, t: p.t };
-    user = p.u;
+    window.user = p.u;
     try { localStorage.setItem("hm1user", p.u); } catch (e) {}
+  }
+
+  function relTime(ts) {
+    if (!ts) return "Just now";
+    var diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (diff < 45) return "Just now";
+    var mins = Math.floor(diff / 60);
+    if (mins < 60) return mins + "m ago";
+    var hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + "h ago";
+    var days = Math.floor(hrs / 24);
+    return days === 1 ? "Yesterday" : days + "d ago";
+  }
+
+  function statusLine() {
+    if (status === "Synced" && lastSyncAt) return "Synced · " + relTime(lastSyncAt);
+    if (status === "Syncing…") return "Syncing…";
+    if (status === "Offline") return lastSyncAt ? "Offline · Last synced " + relTime(lastSyncAt) : "Offline";
+    if (status === "Sync failed") return "Sync failed";
+    return lastSyncAt ? "Synced · " + relTime(lastSyncAt) : "Connected";
+  }
+
+  function notify() {
+    var el = document.getElementById("syst");
+    if (el) el.textContent = statusLine();
+    if (typeof window.onHmSyncUpdate === "function") window.onHmSyncUpdate();
+  }
+
+  function show(s) {
+    status = s;
+    notify();
   }
 
   /* ---------- cloud ---------- */
@@ -107,9 +143,9 @@
   }
 
   async function run(pull) {
-    if (!user_ || !link || link.uid !== user_.uid) return;
-    if (busy) { again = true; return; }
-    if (!navigator.onLine) return show("Offline");
+    if (!user_ || !link || link.uid !== user_.uid) return false;
+    if (busy) { again = true; return false; }
+    if (!navigator.onLine) { show("Offline"); return false; }
     busy = true;
     show("Syncing…");
     var changed = false;
@@ -124,7 +160,7 @@
           unlink();
           await A.signOut(auth);
           window.toast("Cloud data was deleted. This device keeps its habits.");
-          return;
+          return false;
         }
         for (var id in remote) {
           if (applyHabit(remote[id])) changed = true;
@@ -140,12 +176,16 @@
       var dirty = state.habits.filter(function (h) { return link.base[h.id] !== hash(h); });
       for (var i = 0; i < dirty.length; i++) if (await pushHabit(dirty[i].id)) changed = true;
       write("hm1link", link);
+      lastSyncAt = Date.now();
+      try { localStorage.setItem("hm1lastsync", String(lastSyncAt)); } catch (e) {}
       if (changed) { originalSave(); window.render(); }
       show("Synced");
+      return true;
     } catch (e) {
       console.warn("sync", e);
       if (changed) { originalSave(); window.render(); }
       show(navigator.onLine ? "Sync failed" : "Offline");
+      return false;
     } finally {
       busy = false;
       if (again) { again = false; schedule(); }
@@ -157,12 +197,82 @@
     timer = setTimeout(function () { run(false); }, 4000);
   }
 
-  async function connect() { /* link this device's habits to the signed-in account */
+  /* ---------- custom modal sheets (replaces window.confirm / window.prompt) ---------- */
+  function askConfirm(title, message, okLabel, cancelLabel) {
+    return new Promise(function (resolve) {
+      var host = document.getElementById("sheet");
+      var prev = host.innerHTML;
+      var done = false;
+      function finish(val) {
+        if (done) return;
+        done = true;
+        host.innerHTML = prev;
+        resolve(val);
+      }
+      host.innerHTML =
+        '<div class="ov" id="sync-ov">' +
+          '<div class="sheet">' +
+            '<div class="grab" aria-hidden="true"></div>' +
+            '<div class="sh-head"><div><h3>' + window.esc(title) + '</h3>' +
+            '<p class="sh-sub">' + window.esc(message) + '</p></div></div>' +
+            '<div class="sh-actions">' +
+              '<button class="btn-sec" id="sync-no">' + window.esc(cancelLabel || "Cancel") + '</button>' +
+              '<button class="btn-pri" id="sync-yes">' + window.esc(okLabel || "Continue") + '</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      document.getElementById("sync-yes").onclick = function () { finish(true); };
+      document.getElementById("sync-no").onclick = function () { finish(false); };
+      document.getElementById("sync-ov").onclick = function (ev) { if (ev.target.id === "sync-ov") finish(false); };
+    });
+  }
+
+  function askUsername(title, message, initial) {
+    return new Promise(function (resolve) {
+      var host = document.getElementById("sheet");
+      var prev = host.innerHTML;
+      var done = false;
+      function finish(val) {
+        if (done) return;
+        done = true;
+        host.innerHTML = prev;
+        resolve(val);
+      }
+      host.innerHTML =
+        '<div class="ov" id="sync-ov">' +
+          '<div class="sheet">' +
+            '<div class="grab" aria-hidden="true"></div>' +
+            '<div class="sh-head"><div><h3>' + window.esc(title) + '</h3>' +
+            '<p class="sh-sub">' + window.esc(message) + '</p></div></div>' +
+            '<label class="fld-lbl" for="sync-uname">Your username</label>' +
+            '<input id="sync-uname" class="inp" maxlength="24" value="' + window.esc(initial || "") + '" placeholder="Your username">' +
+            '<div class="sh-actions" style="margin-top:16px">' +
+              '<button class="btn-pri" id="sync-uok" style="width:100%">Confirm username</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      var inp = document.getElementById("sync-uname");
+      setTimeout(function () { if (inp) { inp.focus(); inp.select(); } }, 40);
+      function submit() {
+        var v = (inp ? inp.value : "").trim().slice(0, 24);
+        finish(v || initial);
+      }
+      document.getElementById("sync-uok").onclick = submit;
+      inp.onkeydown = function (ev) { if (ev.key === "Enter") submit(); };
+    });
+  }
+
+  async function connect() {
     var old = read("hm1link", null);
     if (old && old.uid === user_.uid) { link = old; return run(true); }
-    if (old && old.uid !== user_.uid && !window.confirm(
-        "The habits on this device were synced with a different account.\n\nAdd them to " + user_.email + " as well?")) {
-      return A.signOut(auth);
+    if (old && old.uid !== user_.uid) {
+      var ok = await askConfirm(
+        "Link different account?",
+        "The habits on this device were synced with another account. Add them to " + (user_.email || "this account") + " as well?",
+        "Add & sync",
+        "Cancel"
+      );
+      if (!ok) return A.signOut(auth);
     }
     show("Syncing…");
     var res = await Promise.all([F.getDocsFromServer(F.collection(db, "users", user_.uid, "habits")),
@@ -170,8 +280,12 @@
     var remote = {};
     res[0].forEach(function (d) { var v = d.data(); if (valid(v) && v.id === d.id) remote[d.id] = v; });
     var profile = res[1].exists() ? res[1].data() : null;
-    if (profile && profile.u) { /* the username is never taken from the Google name */
-      var name = window.prompt("Your account already has a username. Confirm or change it:", profile.u);
+    if (profile && profile.u) {
+      var name = await askUsername(
+        "Confirm username",
+        "Your account already has a username. Keep it or change it below:",
+        profile.u
+      );
       name = (name || "").trim().slice(0, 24) || profile.u;
       setName({ u: name, t: name === profile.u ? profile.t : Date.now() });
     }
@@ -182,10 +296,14 @@
     await run(true);
     window.render();
   }
-  function unlink() { link = null; try { localStorage.removeItem("hm1link"); } catch (e) {} }
+  function unlink() {
+    link = null;
+    lastSyncAt = 0;
+    try { localStorage.removeItem("hm1link"); localStorage.removeItem("hm1lastsync"); } catch (e) {}
+  }
 
   async function deleteCloud() {
-    if (!navigator.onLine) return window.toast("Connect to the internet first");
+    if (!navigator.onLine) { window.toast("Connect to the internet first"); return false; }
     clearTimeout(timer);
     busy = true;
     try {
@@ -196,76 +314,90 @@
       for (var i = 0; i < refs.length; i++) await F.deleteDoc(refs[i]);
       unlink();
       try { await A.deleteUser(auth.currentUser); } catch (e) { await A.signOut(auth); }
+      try { localStorage.removeItem("hm1auth"); } catch (e) {}
       window.toast("Cloud data deleted. Habits stay on this device.");
+      notify();
+      return true;
     } catch (e) {
       console.warn("delete", e);
       window.toast("Could not delete everything. Try again.");
+      return false;
     } finally { busy = false; }
   }
 
-  /* ---------- UI ---------- */
-  function show(s) {
-    status = s;
-    var el = document.getElementById("syst");
-    if (el) el.textContent = s;
-  }
-  function $id(id) { return document.getElementById(id); }
-  function signIn(done) {
-    var provider = new A.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    A.signInWithPopup(auth, provider).then(function () {
-      try { localStorage.setItem("hm1auth", "1"); } catch (e) {}
-      done();
-    }).catch(function (e) {
-      console.warn("signin", e);
-      window.toast("Sign-in did not finish (" + (e.code || "error") + ")");
+  /* ---------- public API ---------- */
+  function signIn(done, onError) {
+    lastError = "";
+    if (!navigator.onLine) {
+      lastError = "Connect to the internet to sign in with Google.";
+      if (onError) onError(lastError);
+      return Promise.resolve(false);
+    }
+    return load().then(function () {
+      if (!auth) {
+        lastError = "Google sign-in couldn't load. Check your connection and try again.";
+        if (onError) onError(lastError);
+        return false;
+      }
+      var provider = new A.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      return A.signInWithPopup(auth, provider).then(function () {
+        try { localStorage.setItem("hm1auth", "1"); } catch (e) {}
+        lastError = "";
+        if (done) done();
+        notify();
+        return true;
+      }).catch(function (e) {
+        console.warn("signin", e);
+        lastError = (e && e.code === "auth/popup-closed-by-user")
+          ? "Sign-in window was closed before finishing."
+          : "Check your internet connection and try again, or use manual backup below.";
+        if (onError) onError(lastError);
+        return false;
+      });
     });
   }
-  function ready() { /* enable the Google button once the sign-in code has loaded */
-    load().then(function () {
-      var b = $id("sync-in"), note = $id("sync-note");
-      if (b) b.disabled = !auth;
-      if (note) note.textContent = auth ? "" : "Connect to the internet to sign in.";
+
+  function signOut() {
+    clearTimeout(timer);
+    if (!auth) return Promise.resolve();
+    return A.signOut(auth).then(function () {
+      try { localStorage.removeItem("hm1auth"); } catch (e) {}
+      lastError = "";
+      window.toast("Signed out. Habits stay on this device.");
+      notify();
     });
   }
-  var googleButton = "<div class='row'><button class='pri' id='sync-in' style='width:100%' disabled>Continue with Google</button></div>" +
-    "<p id='sync-note' style='margin:8px 0 0'>Loading sign-in…</p>";
-  var explain = "Optional. Your habits, notes and username are saved online under your Google account, so you can get them on another device.";
 
   function panel() {
-    confirmDelete = false;
-    var body = user_
-      ? "<p>Signed in as " + window.esc(user_.email || "") + "<br>Username: " + window.esc(user) +
-        "<br>Status: <b id='syst'>" + window.esc(status) + "</b></p>" +
-        "<div class='row'><button class='pri' id='sync-now'>Sync now</button><button class='txt' id='sync-out'>Sign out</button></div>" +
-        "<div class='row'><button class='del' id='sync-del'>Delete my cloud data</button></div>"
-      : "<p>" + explain + "</p>" + googleButton;
-    $id("sheet").innerHTML = "<div class='ov' id='ov'><div class='sheet'><h3>Sync online</h3>" + body +
-      "<div class='row'><button class='txt' id='cx'>Close</button></div></div></div>";
-    window.bindClose();
-    if ($id("sync-in")) { $id("sync-in").onclick = function () { signIn(window.closeSheet); }; ready(); }
-    if ($id("sync-now")) $id("sync-now").onclick = function () { run(true); };
-    if ($id("sync-out")) $id("sync-out").onclick = function () {
-      clearTimeout(timer);
-      A.signOut(auth).then(function () {
-        try { localStorage.removeItem("hm1auth"); } catch (e) {}
-        window.closeSheet(); window.toast("Signed out. Habits stay on this device.");
-      });
-    };
-    if ($id("sync-del")) $id("sync-del").onclick = function () {
-      if (!confirmDelete) { confirmDelete = true; this.textContent = "Tap again to delete cloud data"; return; }
-      window.closeSheet();
-      deleteCloud();
-    };
+    if (typeof window.openBackup === "function") window.openBackup();
   }
-  function offer(next) { /* welcome step, after the username */
-    $id("sheet").innerHTML = "<div class='ov full'><div class='sheet' style='text-align:center'><h3>Back up online?</h3><p>" + explain +
-      "</p>" + googleButton + "<div class='row' style='justify-content:center'><button class='txt' id='sync-skip'>Not now</button></div></div></div>";
-    $id("sync-in").onclick = function () { signIn(next); };
-    $id("sync-skip").onclick = next;
-    ready();
+
+  function offer(next) {
+    if (typeof window.showWelcomeSync === "function") {
+      window.showWelcomeSync(next);
+      return;
+    }
+    next();
   }
-  window.hmSync = { panel: panel, offer: offer };
+
+  window.hmSync = {
+    isValidHabit: valid,
+    isSignedIn: function () { return !!user_; },
+    isReady: function () { return !!auth; },
+    isBusy: function () { return busy; },
+    getEmail: function () { return user_ ? (user_.email || "") : ""; },
+    getStatus: function () { return statusLine(); },
+    getError: function () { return lastError; },
+    clearError: function () { lastError = ""; },
+    signIn: signIn,
+    signOut: signOut,
+    syncNow: function () { return run(true); },
+    deleteCloud: deleteCloud,
+    load: load,
+    panel: panel,
+    offer: offer
+  };
 
   window.addEventListener("online", function () {
     if (!auth) { if (wanted()) load(); }
@@ -291,7 +423,7 @@
         auth = A.getAuth(app);
         A.onAuthStateChanged(auth, function (u) {
           user_ = u;
-          show(u ? "Syncing…" : "");
+          show(u ? "Syncing…" : "Idle");
           if (u) connect().catch(function (e) { console.warn("link", e); show(navigator.onLine ? "Sync failed" : "Offline"); });
         });
       } catch (e) {
