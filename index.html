@@ -363,4 +363,5 @@ if(user&&(!state.p||state.p.u!==user)){state.p={u:user,t:Date.now()};save()}
 if(!user){if(!seen&&!state.habits.length)showWelcome();else showName(false)}
 else if(!seen&&!state.habits.length)openHelp(true);
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
-</script></body></html>
+</script>
+<script src="sync.js"></script></body></html>
