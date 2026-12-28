@@ -103,20 +103,46 @@ textarea{min-height:110px;resize:vertical}
 #toast.show{opacity:1}
 #warn{background:#fde68a;color:#422006;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 .hint{color:var(--mute);font-size:13px;margin:0 0 14px}
+/* redesign */
+:root{--bg:#f1f4f7;--card:#fff;--ink:#111114;--mute:#525866;--line:#cbd5e1;--empty:#f8fafc;--bk:#94a3b8;--grad:linear-gradient(135deg,#7D1420,#D63A18 50%,#FFB52C)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151c;--card:#1a2029;--ink:#f8fafc;--mute:#94a3b8;--line:#334155;--empty:#212834;--bk:#64748b}}
+:root[data-theme="dark"]{--bg:#11151c;--card:#1a2029;--ink:#f8fafc;--mute:#94a3b8;--line:#334155;--empty:#212834;--bk:#64748b}
+:root .pri:not(#_){color:#fff;background:#b12200;border-radius:999px;min-height:44px}
+.head{display:block;background:var(--grad);color:#fff;border-radius:24px;padding:16px;margin-bottom:14px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.logo{flex:1;display:flex;align-items:center;gap:8px;font-weight:800}
+.head h1{flex:1;font-size:clamp(24px,7.4vw,32px)}.head h1 small{display:inline;margin-left:.25em}
+.head .txt,.pill{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;min-height:36px;padding:6px 13px;font-size:14px;font-weight:600}
+.pills{display:flex;flex-wrap:wrap;gap:8px}.pill{display:flex;gap:6px;align-items:center}
+.pill #who{margin:0;color:inherit;font-size:14px;max-width:110px}#who:not(:empty)::after{content:" ·"}
+#count{color:inherit;margin:0!important}
+.head .hint{color:#fff;background:rgba(0,0,0,.4);border-radius:14px;padding:10px 12px;margin:14px 0 0}
+.card{border:1px solid var(--line);border-left:6px solid var(--c);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.ic{border-radius:999px}.lnk.linked{height:8px;margin-top:-4px}.day{border-width:1px}
+#fab{width:100%;min-height:52px}#fab[hidden]{display:none}
+.add{display:none}
+.add.open{display:block;position:fixed;left:0;right:0;bottom:0;max-width:520px;max-height:90vh;overflow:auto;margin:0 auto;z-index:16;background:var(--card);border:0;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.add .row{flex-wrap:wrap}.add .row .pri,.add .row .txt{flex:1;border-radius:999px;min-height:44px}
+#bd.open{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:15}
+.ov.full{background:var(--grad)}
+.ov.full .sheet{background:var(--card);color:var(--ink);border-radius:24px;padding:22px 18px}
 </style></head>
 <body><main>
-<div class="head"><div class="hl"><h1 id="title"></h1><div id="who"></div></div><div class="hb"><div class="hr"><button class="ic" id="prev" aria-label="Previous month">‹</button><button class="ic" id="next" aria-label="Next month">›</button><button class="txt" id="snap">Snapshot</button></div><div class="hr"><button class="txt" id="yr">Year</button><button class="txt" id="bk">Backup</button><button class="txt" id="hp" aria-label="Help">?</button></div></div></div>
-<div class="mute" id="count" style="margin:0 0 12px"></div>
+<header class="head"><div class="top"><span class="logo"><img src="favicon.svg" alt="" width="22" height="22">Habit Months</span><button class="txt" id="bk">Backup</button><button class="txt" id="hp" aria-label="Help">?</button></div>
+<div class="top"><h1 id="title"></h1><button class="txt" id="prev" aria-label="Previous month">‹</button><button class="txt" id="next" aria-label="Next month">›</button></div>
+<div class="pills"><span class="pill"><span id="who"></span><span id="count"></span></span><button class="txt" id="yr">Year</button><button class="txt" id="snap">Snapshot</button></div>
+<p class="hint" id="hint">Tap today to add a link to your chain. Yesterday stays open until noon. Press and hold a day, or tap its dot, to add a note.</p></header>
 <div id="warn" hidden>Saving isn’t available in this browser, so your ticks will be lost when you close the page.</div>
-<p class="hint" id="hint">Tap today to add a link to your chain. Yesterday stays open until noon. Press and hold a day, or tap its dot, to add a note.</p>
 <div id="list"></div>
-<section class="add" id="addsec"><h3>Add a habit calendar</h3>
+<button class="pri" id="fab">+ Add habit</button><div id="bd"></div>
+<section class="add" id="addsec"><h3 id="addh">Add new habit</h3>
 <input id="nm" maxlength="40" placeholder="e.g. My reading habit" aria-label="Habit name">
 <div class="row" id="sws"></div>
-<div class="row"><button class="pri" id="addbtn">Add habit</button></div></section>
+<input id="ng" type="number" inputmode="numeric" min="1" max="31" placeholder="Monthly goal in days (optional)" aria-label="Monthly goal" style="margin-top:10px">
+<div class="row"><button class="txt" id="addx">Cancel</button><button class="pri" id="addbtn">Add habit</button></div></section>
 </main><div id="toast"></div><div id="sheet"></div>
 <script>
-var COLORS=["#c2410c","#0f766e","#7c3aed","#2563eb","#be185d","#4d7c0f"];
+var COLORS=["#c2410c","#0f766e","#7c3aed","#2563eb","#be185d","#4d7c0f","#7D1420"];
 var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
 var state={habits:[]},storageOK=true;
 try{var raw=localStorage.getItem("hm1");if(raw){var p=JSON.parse(raw);if(p&&Array.isArray(p.habits))state=p}}catch(e){}
@@ -153,7 +179,7 @@ function stats(h,dim){
   return{done:done,cur:cur,best:best}
 }
 function render(){
-  $("hint").hidden=$("addsec").hidden=(view==="year");$("who").textContent=user;
+  $("hint").hidden=$("addsec").hidden=$("fab").hidden=(view==="year");$("who").textContent=user;
   if(view==="year"){renderYear();return}
   $("title").innerHTML=MN[vm]+"<small>"+vy+"</small>";
   var key=mk(vy,vm),hs=mh(key);
@@ -223,11 +249,11 @@ function move(id,dir){var h=find(id),L=mh(h.month),p=L.map(function(x){return x.
   var a=L[p],b=L[q],t=a.o,n=Date.now();a.o=b.o;b.o=t;a.t=n;b.t=n;save();render()}
 function doneCount(h){var n=0;for(var k in h.days)if(h.days[k].d)n++;return n}
 function showWelcome(){
-  $("sheet").innerHTML='<div class="ov full"><div class="sheet" style="text-align:center"><img src="icon-192.png" alt="" width="88" height="88" style="border-radius:20px"><h3 style="font-size:26px">Welcome to Habit Months</h3><p style="font-weight:600;color:var(--ink)">Build the chain. Build the habit.</p><p>Tick a day, grow a chain. Track as many habits as you like, month by month, and see your streaks, goals and progress at a glance.</p><div class="row" style="justify-content:center"><button class="pri" id="go">Get started</button></div></div></div>';
+  $("sheet").innerHTML='<div class="ov full"><div class="sheet" style="text-align:center"><img src="icon-192.png" alt="" width="88" height="88" style="border-radius:20px"><p>Step 1 of 3</p><h3 style="font-size:26px">Welcome to Habit Months</h3><p style="font-weight:600;color:var(--ink)">Build the chain. Build the habit.</p><p>Tick a day, grow a chain. Track as many habits as you like, month by month, and see your streaks, goals and progress at a glance.</p><div class="row" style="justify-content:center"><button class="pri" id="go">Get started</button></div></div></div>';
   $("go").onclick=function(){showName(true)}}
 function showName(tips){
-  $("sheet").innerHTML='<div class="ov full"><div class="sheet"><h3>What should we call you?</h3><p>Your name appears on the images you share, next to Habit Months, so people can tell whose record it is.</p><input id="un" maxlength="24" placeholder="Your username" value="'+esc(user)+'" aria-label="Username"><div class="row"><button class="pri" id="unok">Continue</button>'+(user&&!tips?'<button class="txt" id="cx">Cancel</button>':'')+'</div></div></div>';
-  function go(){var v=$("un").value.trim();if(!v){toast("Type a name first");return}user=v;state.p={u:v,t:Date.now()};save();try{localStorage.setItem("hm1user",v)}catch(e){}closeSheet();render();if(tips){if(window.hmSync)window.hmSync.offer(function(){openHelp(true)});else openHelp(true)}else try{localStorage.setItem("hm1seen","1")}catch(e){}}
+  $("sheet").innerHTML='<div class="ov full"><div class="sheet">'+(tips?'<p>Step 2 of 3</p>':'')+'<h3>What should we call you?</h3><p>Your name appears on the images you share, next to Habit Months, so people can tell whose record it is.</p><input id="un" maxlength="24" placeholder="Your username" value="'+esc(user)+'" aria-label="Username"><div class="row"><button class="pri" id="unok">Continue</button>'+(user&&!tips?'<button class="txt" id="cx">Cancel</button>':'')+'</div></div></div>';
+  function go(){var v=$("un").value.trim();if(!v){toast("Type a name first");return}user=v;state.p={u:v,t:Date.now()};save();try{localStorage.setItem("hm1user",v)}catch(e){}closeSheet();render();if(tips){var first=function(){try{localStorage.setItem("hm1seen","1")}catch(e){}closeSheet();render();if(!live().length)sheetAdd(true,true)};if(window.hmSync)window.hmSync.offer(first);else first()}else try{localStorage.setItem("hm1seen","1")}catch(e){}}
   $("unok").onclick=go;$("un").onkeydown=function(e){if(e.key==="Enter")go()};
   if($("cx"))$("cx").onclick=closeSheet}
 function openHelp(first){$("sheet").innerHTML='<div class="ov'+(first?" full":"")+'" id="ov"><div class="sheet"><h3>Welcome to Habit Months</h3><p>Build chains of days. Here is how it works:</p><ul class="tips"><li>Add a habit at the bottom, then tap today to link it to your chain. You can tick today, and yesterday until noon. After that a missed day stays broken.</li><li>Press and hold an open day to add a note. Tap a dot to read older notes.</li><li>Tap ⋯ on a habit to rename it, set a monthly goal, move it up or down, or delete it.</li><li>In a new month, tap Copy from previous months, or use To next month in a habit’s ⋯ menu.</li><li>Snapshot makes a shareable image of the month you are viewing, or of the year when you are in the Year view.</li><li>Your data stays on this phone. Tap Backup now and then and save the text somewhere safe.</li></ul><p style="margin:0 0 12px">Name on shared images: <b>'+esc(user||"not set")+'</b> <button class="txt" id="chn" style="margin-left:6px">Change</button></p><div class="row"><button class="pri" id="cx">Got it</button></div></div></div>';bindClose();$("chn").onclick=function(){showName(false)};if(first)$("cx").onclick=function(){closeSheet();try{localStorage.setItem("hm1seen","1")}catch(e){}}}
@@ -353,7 +379,9 @@ $("bk").onclick=openBackupMenu;$("snap").onclick=function(){if(view==="year")ope
 $("yr").onclick=function(){view=view==="year"?"month":"year";$("yr").textContent=view==="year"?"Month":"Year";menuId=null;render()};
 COLORS.forEach(function(c,i){var b=document.createElement("button");b.className="sw"+(i===0?" sel":"");b.style.setProperty("--c",c);b.setAttribute("aria-label","Colour "+(i+1));b.onclick=function(){newColor=i;[].forEach.call($("sws").children,function(x,j){x.className="sw"+(j===i?" sel":"")})};$("sws").appendChild(b)});
 function addHabit(){var v=$("nm").value.trim();if(!v){toast("Type a habit name first");return}
-  state.habits.push({id:uid(),name:v,color:COLORS[newColor],month:mk(vy,vm),o:nextO(mk(vy,vm)),t:Date.now(),days:{}});$("nm").value="";save();render()}
+  state.habits.push({id:uid(),name:v,color:COLORS[newColor],month:mk(vy,vm),o:nextO(mk(vy,vm)),t:Date.now(),days:{}});var g=parseInt($("ng").value,10);if(g>0)state.habits[state.habits.length-1].goal=Math.min(g,31);$("nm").value=$("ng").value="";sheetAdd(false);save();render()}
+function sheetAdd(on,first){$("addsec").classList.toggle("open",on);$("bd").className=on?"open":"";$("addh").textContent=first?"Step 3 of 3 · Add your first habit":"Add new habit"}
+$("fab").onclick=function(){sheetAdd(true)};$("addx").onclick=$("bd").onclick=function(){sheetAdd(false)};
 $("addbtn").onclick=addHabit;$("nm").onkeydown=function(e){if(e.key==="Enter")addHabit()};
 var L=$("list");
 L.addEventListener("pointerdown",function(e){var d=e.target.closest(".day");if(!d||e.target.closest(".dot"))return;longFired=false;clearTimeout(timer);timer=setTimeout(function(){longFired=true;openNote(d.dataset.h,d.dataset.d)},500)});
