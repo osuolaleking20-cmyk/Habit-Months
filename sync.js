@@ -1,18 +1,6 @@
-/* Habit Months: optional Google sign-in + sync (TEST project). Off unless the link ends in #sync. */
+/* Habit Months: optional Google sign-in + sync. Nothing contacts Google until the person asks to sync. */
 (function () {
   "use strict";
-  function flag() {
-    try {
-      if (location.hash === "#sync") localStorage.setItem("hm1sync", "1");
-      if (location.hash === "#nosync") localStorage.removeItem("hm1sync");
-      return localStorage.getItem("hm1sync") === "1";
-    } catch (e) { return false; }
-  }
-  window.addEventListener("hashchange", function () {
-    if (location.hash === "#sync" || location.hash === "#nosync") location.reload();
-  });
-  if (!flag()) return;
-
   var CONFIG = {
     apiKey: "AIzaSyAIiejoreRg7Cq27wLt6zJanUXa2XHU6Rw",
     authDomain: "habit-months-test.firebaseapp.com",
@@ -216,19 +204,34 @@
   }
 
   /* ---------- UI ---------- */
-  var btn = document.createElement("button");
-  btn.className = "txt";
-  btn.style.cssText = "width:100%;margin:0 0 12px;font-size:14px";
-  var anchor = document.getElementById("count");
-  anchor.parentNode.insertBefore(btn, anchor.nextSibling);
-  btn.onclick = panel;
-
   function show(s) {
     status = s;
-    btn.textContent = user_ ? "Account · " + s : "Back up and sync (test)";
     var el = document.getElementById("syst");
     if (el) el.textContent = s;
   }
+  function $id(id) { return document.getElementById(id); }
+  function signIn(done) {
+    var provider = new A.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    A.signInWithPopup(auth, provider).then(function () {
+      try { localStorage.setItem("hm1auth", "1"); } catch (e) {}
+      done();
+    }).catch(function (e) {
+      console.warn("signin", e);
+      window.toast("Sign-in did not finish (" + (e.code || "error") + ")");
+    });
+  }
+  function ready() { /* enable the Google button once the sign-in code has loaded */
+    load().then(function () {
+      var b = $id("sync-in"), note = $id("sync-note");
+      if (b) b.disabled = !auth;
+      if (note) note.textContent = auth ? "" : "Connect to the internet to sign in.";
+    });
+  }
+  var googleButton = "<div class='row'><button class='pri' id='sync-in' style='width:100%' disabled>Continue with Google</button></div>" +
+    "<p id='sync-note' style='margin:8px 0 0'>Loading sign-in…</p>";
+  var explain = "Optional. Your habits, notes and username are saved online under your Google account, so you can get them on another device.";
+
   function panel() {
     confirmDelete = false;
     var body = user_
@@ -236,37 +239,36 @@
         "<br>Status: <b id='syst'>" + window.esc(status) + "</b></p>" +
         "<div class='row'><button class='pri' id='sync-now'>Sync now</button><button class='txt' id='sync-out'>Sign out</button></div>" +
         "<div class='row'><button class='del' id='sync-del'>Delete my cloud data</button></div>"
-      : "<p>Optional. Sign in to copy your habits and notes to your account and see them on another device. " +
-        "The app works the same without it. This is a test version.</p>" +
-        "<div class='row'><button class='pri' id='sync-in'" + (auth ? "" : " disabled") + ">Continue with Google</button></div>" +
-        (auth ? "" : "<p>Connect to the internet and reopen the app to sign in.</p>");
-    var sheet = document.getElementById("sheet");
-    sheet.innerHTML = "<div class='ov' id='ov'><div class='sheet'><h3>Back up and sync</h3>" + body +
+      : "<p>" + explain + "</p>" + googleButton;
+    $id("sheet").innerHTML = "<div class='ov' id='ov'><div class='sheet'><h3>Sync online</h3>" + body +
       "<div class='row'><button class='txt' id='cx'>Close</button></div></div></div>";
     window.bindClose();
-    var el = function (id) { return document.getElementById(id); };
-    if (el("sync-in")) el("sync-in").onclick = function () {
-      var provider = new A.GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-      A.signInWithPopup(auth, provider).then(window.closeSheet).catch(function (e) {
-        console.warn("signin", e);
-        window.toast("Sign-in did not finish (" + (e.code || "error") + ")");
+    if ($id("sync-in")) { $id("sync-in").onclick = function () { signIn(window.closeSheet); }; ready(); }
+    if ($id("sync-now")) $id("sync-now").onclick = function () { run(true); };
+    if ($id("sync-out")) $id("sync-out").onclick = function () {
+      clearTimeout(timer);
+      A.signOut(auth).then(function () {
+        try { localStorage.removeItem("hm1auth"); } catch (e) {}
+        window.closeSheet(); window.toast("Signed out. Habits stay on this device.");
       });
     };
-    if (el("sync-now")) el("sync-now").onclick = function () { run(true); };
-    if (el("sync-out")) el("sync-out").onclick = function () {
-      clearTimeout(timer);
-      A.signOut(auth).then(function () { window.closeSheet(); window.toast("Signed out. Habits stay on this device."); });
-    };
-    if (el("sync-del")) el("sync-del").onclick = function () {
+    if ($id("sync-del")) $id("sync-del").onclick = function () {
       if (!confirmDelete) { confirmDelete = true; this.textContent = "Tap again to delete cloud data"; return; }
       window.closeSheet();
       deleteCloud();
     };
   }
+  function offer(next) { /* welcome step, after the username */
+    $id("sheet").innerHTML = "<div class='ov full'><div class='sheet' style='text-align:center'><h3>Back up online?</h3><p>" + explain +
+      "</p>" + googleButton + "<div class='row' style='justify-content:center'><button class='txt' id='sync-skip'>Not now</button></div></div></div>";
+    $id("sync-in").onclick = function () { signIn(next); };
+    $id("sync-skip").onclick = next;
+    ready();
+  }
+  window.hmSync = { panel: panel, offer: offer };
 
   window.addEventListener("online", function () {
-    if (!auth) load();
+    if (!auth) { if (wanted()) load(); }
     else if (user_ && (!link || link.uid !== user_.uid)) connect().catch(function () { show("Sync failed"); });
     else run(true);
   });
@@ -275,24 +277,30 @@
     if (!document.hidden && Date.now() - lastPull > 60000) run(true);
   });
 
-  async function load() {
-    show("Loading…");
-    try {
-      var sdk = window.__hmSdk || await Promise.all([import(CDN + "firebase-app.js"),
-        import(CDN + "firebase-auth.js"), import(CDN + "firebase-firestore.js")]);
-      A = sdk[1]; F = sdk[2];
-      var app = sdk[0].initializeApp(CONFIG);
-      auth = A.getAuth(app);
-      db = F.getFirestore(app);
-      A.onAuthStateChanged(auth, function (u) {
-        user_ = u;
-        show(u ? "Syncing…" : "");
-        if (u) connect().catch(function (e) { console.warn("link", e); show(navigator.onLine ? "Sync failed" : "Offline"); });
-      });
-    } catch (e) {
-      console.warn("sdk", e);
-      show("");
-    }
+  var loading = null;
+  function load() {
+    if (auth) return Promise.resolve();
+    if (loading) return loading;
+    loading = (async function () {
+      try {
+        var sdk = window.__hmSdk || await Promise.all([import(CDN + "firebase-app.js"),
+          import(CDN + "firebase-auth.js"), import(CDN + "firebase-firestore.js")]);
+        A = sdk[1]; F = sdk[2];
+        var app = sdk[0].initializeApp(CONFIG);
+        db = F.getFirestore(app);
+        auth = A.getAuth(app);
+        A.onAuthStateChanged(auth, function (u) {
+          user_ = u;
+          show(u ? "Syncing…" : "");
+          if (u) connect().catch(function (e) { console.warn("link", e); show(navigator.onLine ? "Sync failed" : "Offline"); });
+        });
+      } catch (e) {
+        console.warn("sdk", e);
+        loading = null;
+      }
+    })();
+    return loading;
   }
-  load();
+  function wanted() { try { return !!(localStorage.getItem("hm1link") || localStorage.getItem("hm1auth")); } catch (e) { return false; } }
+  if (wanted()) load();
 })();

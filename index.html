@@ -108,7 +108,7 @@ textarea{min-height:110px;resize:vertical}
 <div class="head"><div class="hl"><h1 id="title"></h1><div id="who"></div></div><div class="hb"><div class="hr"><button class="ic" id="prev" aria-label="Previous month">‹</button><button class="ic" id="next" aria-label="Next month">›</button><button class="txt" id="snap">Snapshot</button></div><div class="hr"><button class="txt" id="yr">Year</button><button class="txt" id="bk">Backup</button><button class="txt" id="hp" aria-label="Help">?</button></div></div></div>
 <div class="mute" id="count" style="margin:0 0 12px"></div>
 <div id="warn" hidden>Saving isn’t available in this browser, so your ticks will be lost when you close the page.</div>
-<p class="hint" id="hint">Tap a day to add a link to your chain; a missed day breaks it. Press and hold a day, or tap its dot, to add a note.</p>
+<p class="hint" id="hint">Tap today to add a link to your chain. Yesterday stays open until noon. Press and hold a day, or tap its dot, to add a note.</p>
 <div id="list"></div>
 <section class="add" id="addsec"><h3>Add a habit calendar</h3>
 <input id="nm" maxlength="40" placeholder="e.g. My reading habit" aria-label="Habit name">
@@ -184,10 +184,25 @@ function render(){
   $("list").innerHTML=out;
 }
 function find(id){return state.habits.filter(function(h){return h.id===id})[0]}
-function toggle(id,dk){var h=find(id),e=h.days[dk]||{d:0,n:""};e.d=e.d?0:1;setDay(h,dk,e);save();render()}
+function todayKey(){var t=new Date();return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())}
+function dayKey(t){return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())}
+function canEdit(dk,at){var t=at||new Date();if(dk===dayKey(t))return true;return t.getHours()<12&&dk===dayKey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-1))}
+function refreshDay(){if(new Date().toDateString()!==now.toDateString()){now=new Date();closeSheet();render()}}
+setInterval(refreshDay,30000);document.addEventListener("visibilitychange",refreshDay);
+function viewLocked(id,dk){
+  var h=find(id),e=h.days[dk],p=dk.split("-");
+  if(!e||!e.n){toast(dk<todayKey()?"That day is locked. Yesterday stays open until noon.":"That day hasn’t come yet.");return}
+  $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>'+esc(h.name)+'</h3><p>'+MN[+p[1]-1]+' '+(+p[2])+' · '+(e.d?"Done":"Not done")+'</p><p style="color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere">'+esc(e.n)+'</p><div class="row"><button class="txt" id="cx">Close</button></div></div></div>';
+  bindClose()}
+function openBackupMenu(){
+  if(!window.hmSync){openBackup();return}
+  $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>Backup</h3><p>Choose how to keep your habits safe.</p><div class="row"><button class="pri" id="m-sync" style="width:100%">Sync online with Google</button></div><div class="row"><button class="txt" id="m-man" style="width:100%">Manual backup</button></div><div class="row"><button class="txt" id="cx">Close</button></div></div></div>';
+  bindClose();$("m-sync").onclick=function(){window.hmSync.panel()};$("m-man").onclick=openBackup}
+function toggle(id,dk){if(!canEdit(dk)){viewLocked(id,dk);return}var h=find(id),e=h.days[dk]||{d:0,n:""};e.d=e.d?0:1;setDay(h,dk,e);save();render()}
 function setDay(h,dk,e){e.t=Date.now();h.days[dk]=e}
 function closeSheet(){$("sheet").innerHTML=""}
 function openNote(id,dk){
+  if(!canEdit(dk)){viewLocked(id,dk);return}
   var h=find(id),e=h.days[dk]||{d:0,n:""},p=dk.split("-"),label=MN[+p[1]-1]+" "+(+p[2]);
   $("sheet").innerHTML='<div class="ov" id="ov"><div class="sheet"><h3>'+esc(h.name)+'</h3><p>'+label+'</p><label class="chk"><input type="checkbox" id="dn"'+(e.d?" checked":"")+'> Done this day</label><textarea id="nt" placeholder="e.g. Read for 30 minutes" aria-label="Note">'+esc(e.n||"")+'</textarea><div class="row"><button class="pri" id="sv">Save</button><button class="txt" id="cx">Cancel</button></div></div></div>';
   $("sv").onclick=function(){setDay(h,dk,{d:$("dn").checked?1:0,n:$("nt").value.trim()});save();closeSheet();render()};
@@ -212,10 +227,10 @@ function showWelcome(){
   $("go").onclick=function(){showName(true)}}
 function showName(tips){
   $("sheet").innerHTML='<div class="ov full"><div class="sheet"><h3>What should we call you?</h3><p>Your name appears on the images you share, next to Habit Months, so people can tell whose record it is.</p><input id="un" maxlength="24" placeholder="Your username" value="'+esc(user)+'" aria-label="Username"><div class="row"><button class="pri" id="unok">Continue</button>'+(user&&!tips?'<button class="txt" id="cx">Cancel</button>':'')+'</div></div></div>';
-  function go(){var v=$("un").value.trim();if(!v){toast("Type a name first");return}user=v;state.p={u:v,t:Date.now()};save();try{localStorage.setItem("hm1user",v)}catch(e){}closeSheet();render();if(tips)openHelp(true);else try{localStorage.setItem("hm1seen","1")}catch(e){}}
+  function go(){var v=$("un").value.trim();if(!v){toast("Type a name first");return}user=v;state.p={u:v,t:Date.now()};save();try{localStorage.setItem("hm1user",v)}catch(e){}closeSheet();render();if(tips){if(window.hmSync)window.hmSync.offer(function(){openHelp(true)});else openHelp(true)}else try{localStorage.setItem("hm1seen","1")}catch(e){}}
   $("unok").onclick=go;$("un").onkeydown=function(e){if(e.key==="Enter")go()};
   if($("cx"))$("cx").onclick=closeSheet}
-function openHelp(first){$("sheet").innerHTML='<div class="ov'+(first?" full":"")+'" id="ov"><div class="sheet"><h3>Welcome to Habit Months</h3><p>Build chains of days. Here is how it works:</p><ul class="tips"><li>Add a habit at the bottom, then tap a day to link it to your chain. Miss a day and the chain breaks.</li><li>Press and hold a day, or tap its dot, to add a note.</li><li>Tap ⋯ on a habit to rename it, set a monthly goal, move it up or down, or delete it.</li><li>In a new month, tap Copy from previous months, or use To next month in a habit’s ⋯ menu.</li><li>Snapshot makes a shareable image of the month you are viewing, or of the year when you are in the Year view.</li><li>Your data stays on this phone. Tap Backup now and then and save the text somewhere safe.</li></ul><p style="margin:0 0 12px">Name on shared images: <b>'+esc(user||"not set")+'</b> <button class="txt" id="chn" style="margin-left:6px">Change</button></p><div class="row"><button class="pri" id="cx">Got it</button></div></div></div>';bindClose();$("chn").onclick=function(){showName(false)};if(first)$("cx").onclick=function(){closeSheet();try{localStorage.setItem("hm1seen","1")}catch(e){}}}
+function openHelp(first){$("sheet").innerHTML='<div class="ov'+(first?" full":"")+'" id="ov"><div class="sheet"><h3>Welcome to Habit Months</h3><p>Build chains of days. Here is how it works:</p><ul class="tips"><li>Add a habit at the bottom, then tap today to link it to your chain. You can tick today, and yesterday until noon. After that a missed day stays broken.</li><li>Press and hold an open day to add a note. Tap a dot to read older notes.</li><li>Tap ⋯ on a habit to rename it, set a monthly goal, move it up or down, or delete it.</li><li>In a new month, tap Copy from previous months, or use To next month in a habit’s ⋯ menu.</li><li>Snapshot makes a shareable image of the month you are viewing, or of the year when you are in the Year view.</li><li>Your data stays on this phone. Tap Backup now and then and save the text somewhere safe.</li></ul><p style="margin:0 0 12px">Name on shared images: <b>'+esc(user||"not set")+'</b> <button class="txt" id="chn" style="margin-left:6px">Change</button></p><div class="row"><button class="pri" id="cx">Got it</button></div></div></div>';bindClose();$("chn").onclick=function(){showName(false)};if(first)$("cx").onclick=function(){closeSheet();try{localStorage.setItem("hm1seen","1")}catch(e){}}}
 function nextKey(k){var p=k.split("-"),y=+p[0],m=+p[1];if(m===12){y++;m=0}return y+"-"+pad(m+1)}
 function copyHabit(h,nk){var nm=h.name.toLowerCase();if(live().some(function(x){return x.month===nk&&x.name.toLowerCase()===nm}))return false;state.habits.push({id:uid(),name:h.name,color:h.color,goal:h.goal,month:nk,o:nextO(nk),t:Date.now(),days:{}});return true}
 function prevMonths(key){var seen={};live().forEach(function(h){if(h.month<key)seen[h.month]=1});return Object.keys(seen).sort().reverse()}
@@ -334,7 +349,7 @@ function renderYear(){
     $("list").innerHTML=out}
 function shift(n){if(view==="year"){vy+=n}else{vm+=n;if(vm>11){vm=0;vy++}if(vm<0){vm=11;vy--}}menuId=null;delArm=null;render()}
 $("prev").onclick=function(){shift(-1)};$("next").onclick=function(){shift(1)};
-$("bk").onclick=openBackup;$("snap").onclick=function(){if(view==="year")openYearSnap();else openSnap()};$("hp").onclick=function(){openHelp()};
+$("bk").onclick=openBackupMenu;$("snap").onclick=function(){if(view==="year")openYearSnap();else openSnap()};$("hp").onclick=function(){openHelp()};
 $("yr").onclick=function(){view=view==="year"?"month":"year";$("yr").textContent=view==="year"?"Month":"Year";menuId=null;render()};
 COLORS.forEach(function(c,i){var b=document.createElement("button");b.className="sw"+(i===0?" sel":"");b.style.setProperty("--c",c);b.setAttribute("aria-label","Colour "+(i+1));b.onclick=function(){newColor=i;[].forEach.call($("sws").children,function(x,j){x.className="sw"+(j===i?" sel":"")})};$("sws").appendChild(b)});
 function addHabit(){var v=$("nm").value.trim();if(!v){toast("Type a habit name first");return}
