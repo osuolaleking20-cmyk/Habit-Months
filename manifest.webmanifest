@@ -2,7 +2,7 @@
   "name": "Habit Months",
   "short_name": "Habit Months",
   "description": "Track your habits day by day, month by month.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

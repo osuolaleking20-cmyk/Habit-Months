@@ -2,12 +2,12 @@
 (function () {
   "use strict";
   var CONFIG = {
-    apiKey: "AIzaSyAIiejoreRg7Cq27wLt6zJanUXa2XHU6Rw",
-    authDomain: "habit-months-test.firebaseapp.com",
-    projectId: "habit-months-test",
-    storageBucket: "habit-months-test.firebasestorage.app",
-    messagingSenderId: "531951234970",
-    appId: "1:531951234970:web:2249ce1da1d572c2ac5423"
+    apiKey: "AIzaSyBFXRs0fs1QJT1nlv0pazjZ9CIMQ_GWCTY",
+    authDomain: "habit-months-live.firebaseapp.com",
+    projectId: "habit-months-live",
+    storageBucket: "habit-months-live.firebasestorage.app",
+    messagingSenderId: "317062325504",
+    appId: "1:317062325504:web:953ed19ae46c3b1c3b3fe5"
   };
   var CDN = "https://www.gstatic.com/firebasejs/13.5.0/";
 

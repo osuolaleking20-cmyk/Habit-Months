@@ -6,6 +6,11 @@
 <meta name="description" content="A private habit tracker. Tick a day, grow a chain, month by month. Track streaks, goals, day notes, year overviews, shareable snapshots, and optional Google backup.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#D63A18">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Habit Months">
+<meta property="og:description" content="Build the chain. Build the habit.">
+<meta property="og:url" content="https://habit-months.buildthechain.workers.dev/">
+<meta property="og:image" content="https://habit-months.buildthechain.workers.dev/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -1640,7 +1645,7 @@ function render() {
     return;
   }
 
-  $("hint").textContent = "Tap a day to add a link to your chain; a missed day breaks it. Press and hold a day, or tap its dot, to add a note.";
+  $("hint").textContent = "Tap today to add a link to your chain. Yesterday stays open until noon. Press and hold an open day to add a note.";
   $("title").textContent = MN[vm] + " " + vy;
   var key = mk(vy, vm), hs = mh(key);
   $("who-pill").textContent = whoPillText(plural(hs.length, "habit"));
@@ -2343,6 +2348,7 @@ function openBackup(googleErr, restoreErr, pastedVal) {
         ? '<div class="status-box err" style="margin-bottom:12px">' + ICONS.errCircle + '<div><b>Google sign-in didn’t complete</b><span>' + esc(gErr) + '</span></div></div>'
         : '') +
       '<button type="button" class="btn-pri" id="sync-in" style="width:100%">' + (gErr ? ICONS.sync + ' Try Google sign-in again' : ICONS.googleG + ' Sync online with Google') + '</button>' +
+      '<p class="sh-sub" style="text-align:center;margin:8px 0 12px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Privacy note</a></p>' +
       manualHtml +
       '<div class="sh-actions" style="justify-content:flex-start"><button type="button" class="btn-sec" id="cx2" style="flex:0 0 auto;min-width:110px">Close</button></div>';
   }
@@ -2953,7 +2959,7 @@ function showWelcome() {
         '<p class="onb-tag">Build the chain. Build the habit.</p>' +
         '<div class="onb-frosted">' +
           '<h2>Consistency, one day at a time.</h2>' +
-          '<p>Tick a day to add a link to your monthly chain. Miss a day and the chain resets—no guilt, just clear information so you can start again tomorrow.</p>' +
+          '<p>Tick today to add a link to your monthly chain. Miss a day and your chain shows a break. No guilt: pick it up again today.</p>' +
         '</div>' +
       '</div>' +
       '<div class="onb-foot"><button type="button" class="btn-dark" id="w-go">Get started ' + ICONS.arrowR + '</button></div>' +
@@ -2999,7 +3005,7 @@ function showWelcomeSync(next) {
         brandSvg("onb-mark") +
         '<div class="onb-card center">' +
           '<h2>Back up online?</h2>' +
-          '<p>Optional. Sign in with Google to restore an existing account or save your habits, notes, and username online.</p>' +
+          '<p>Optional. Sign in with Google to restore an existing account or save your habits, notes, and username online. <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Privacy note</a></p>' +
           '<div id="w-sync-err" hidden style="margin-bottom:12px;text-align:left"></div>' +
           '<button type="button" class="btn-pri deep" id="w-sync-in" style="margin-bottom:12px">' + ICONS.googleG + ' Continue with Google</button>' +
           '<button type="button" class="btn-sec" id="w-sync-skip" style="min-height:42px;padding:0 24px">Not now</button>' +
